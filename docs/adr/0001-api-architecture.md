@@ -39,7 +39,7 @@ Rules:
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
 6. Imports use `./` for the same folder or below, `@src/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
-7. Entities live in `database/entities/`. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
+7. Entities live in `database/entities/<module>/`, one per file, where `<module>` is the module that owns them. Each of these folders has an `index.ts`, and `entities/index.ts` exports them all. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
 8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
 9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests import with `@src/` and `@test/`; ESLint rejects `@test/` in production code.
 10. `config/` and `database/entities/` export their contents through `index.ts`. Code outside the folder imports from there.

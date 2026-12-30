@@ -43,15 +43,17 @@ The API runs at http://localhost:3000/api/health.
 | `pnpm db:generate <name>` | Create a migration from entity changes |
 | `pnpm db:migrate`         | Apply pending migrations               |
 | `pnpm db:revert`          | Undo the last migration                |
+| `pnpm db:check`           | Fail if a migration is missing         |
 
 `pnpm test` needs PostgreSQL. It recreates a separate `app_test` database on every run and never touches development data.
 
 ### Changing the database schema
 
-1. Edit an entity in `apps/api/src/database/entities/`, or add one and export it from `index.ts`.
+1. Edit an entity in `apps/api/src/database/entities/<module>/`, or add one and export it from the `index.ts` next to it.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
-3. Review the generated file in `apps/api/src/database/migrations/`. A renamed column can appear as a drop and an add, which loses data.
-4. Run `pnpm db:migrate` and commit the migration together with the entity.
+3. Review the generated file in `apps/api/src/database/migrations/` and simplify its SQL where that makes it easier to read. A renamed column can appear as a drop and an add, which loses data.
+4. Run `pnpm db:migrate`, then `pnpm db:check` to confirm that the result matches the entities. CI runs both.
+5. Commit the migration together with the entity. Never edit it after it has run anywhere else; add a new one instead.
 
 ## Architecture
 

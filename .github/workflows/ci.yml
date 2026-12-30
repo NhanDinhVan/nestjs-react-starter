@@ -55,6 +55,11 @@ jobs:
       - name: Type-check
         run: pnpm typecheck
 
+      - name: Check that migrations match the entities
+        run: pnpm db:migrate && pnpm db:check
+        env:
+          DATABASE_URL: postgresql://app:app@localhost:5432/app_dev
+
       - name: Test
         run: pnpm test
 

@@ -1,2 +1,3 @@
-// Every entity must be exported here, otherwise TypeORM does not know about its table.
-export { User } from './user.entity.js';
+// TypeORM only knows the entities exported here, through the index.ts of each folder.
+export * from './auth/index.js';
+export * from './users/index.js';

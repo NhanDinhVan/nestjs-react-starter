@@ -12,7 +12,7 @@ const migrations = 'src/database/migrations';
 
 try {
   run('build');
-  run('typeorm', 'migration:generate', `${migrations}/${name}`);
+  run('typeorm', 'migration:generate', '--pretty', `${migrations}/${name}`);
   run('exec', 'eslint', '--fix', migrations);
   run('--workspace-root', 'exec', 'prettier', '--write', `apps/api/${migrations}`);
 } catch {

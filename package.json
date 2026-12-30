@@ -15,6 +15,7 @@
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db:check": "pnpm --filter @base/api db:check",
     "db:generate": "pnpm --filter @base/api db:generate",
     "db:migrate": "pnpm --filter @base/api db:migrate",
     "db:revert": "pnpm --filter @base/api db:revert",
