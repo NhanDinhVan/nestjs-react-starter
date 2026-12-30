@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { User } from '@/database/entities/index.js';
+import { User } from '@src/database/entities/index.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User])],

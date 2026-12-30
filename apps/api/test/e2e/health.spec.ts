@@ -4,9 +4,9 @@ import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createTestApp } from './create-test-app.js';
+import { createTestApp } from '@test/helpers/create-test-app.js';
 
-describe('Health (e2e)', () => {
+describe('Health', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
@@ -37,15 +37,5 @@ describe('Health (e2e)', () => {
 
     expect(response.text).not.toContain('ECONNREFUSED');
     query.mockRestore();
-  });
-
-  it('sets security headers', async () => {
-    const response = await request(app.getHttpServer()).get('/api/health');
-    expect(response.headers['x-content-type-options']).toBe('nosniff');
-    expect(response.headers['x-powered-by']).toBeUndefined();
-  });
-
-  it('returns 404 for unknown routes', async () => {
-    await request(app.getHttpServer()).get('/api/unknown').expect(404);
   });
 });

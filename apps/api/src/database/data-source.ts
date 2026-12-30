@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { DataSource } from 'typeorm';
 
-import { envSchema } from '@/config/env.js';
+import { envSchema } from '@src/config/index.js';
 import { createDatabaseOptions } from './database.options.js';
 
 // Entry point for the TypeORM CLI only; it runs from dist/. The API uses DatabaseModule.

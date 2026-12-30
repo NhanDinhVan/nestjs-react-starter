@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import type { Env } from '@/config/env.js';
+import type { Env } from '@src/config/index.js';
 import { createDatabaseOptions } from './database.options.js';
 
 @Module({

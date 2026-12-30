@@ -1,13 +1,30 @@
 import base from '@base/eslint-config/base';
 
+const noParentImports = {
+  regex: '^\\.\\./',
+  message: 'Use the "@src/" or "@test/" alias instead of "../".',
+};
+
 export default [
   ...base,
   {
-    files: ['src/**/*.ts', 'test/**/*.ts'],
+    files: ['test/**/*.ts', 'src/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noParentImports] }],
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ regex: '^\\.\\./', message: 'Use the "@/" alias instead of "../".' }] },
+        {
+          patterns: [
+            noParentImports,
+            { regex: '^@test/', message: 'Production code cannot use test helpers.' },
+          ],
+        },
       ],
     },
   },

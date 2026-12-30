@@ -22,7 +22,7 @@ Use feature modules.
 
 ```
 src/
-├── modules/<feature>/   # controller, service, module, tests
+├── modules/<feature>/   # controller, service, module
 ├── database/            # Connection settings, entities and migrations
 ├── config/              # Environment validation
 ├── common/              # Code shared by several modules (when needed)
@@ -38,9 +38,11 @@ Rules:
 3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
-6. Imports use `./` for the same folder or below, `@/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
-7. Entities live in `database/entities/` and are exported from its `index.ts`. Code outside the folder imports them from there; entity files import each other directly to avoid circular imports.
+6. Imports use `./` for the same folder or below, `@src/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
+7. Entities live in `database/entities/`. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
 8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
+9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests import with `@src/` and `@test/`; ESLint rejects `@test/` in production code.
+10. `config/` and `database/entities/` export their contents through `index.ts`. Code outside the folder imports from there.
 
 Naming:
 

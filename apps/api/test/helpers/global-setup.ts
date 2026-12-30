@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import { Client } from 'pg';
 import { DataSource, type MigrationInterface } from 'typeorm';
 
-import { createDatabaseOptions } from '@/database/database.options.js';
-import { TEST_DATABASE_URL } from './database.js';
+import { createDatabaseOptions } from '@src/database/database.options.js';
+import { TEST_DATABASE_URL } from './test-database.js';
 
 /** Recreates the test database from migrations, so every run also tests the migrations. */
 export default async function setup(): Promise<void> {
   const url = new URL(TEST_DATABASE_URL);
   const database = url.pathname.slice(1);
+
   if (!database.endsWith('_test')) {
     throw new Error(`Refusing to reset "${database}": the test database name must end with _test`);
   }
@@ -33,7 +34,7 @@ export default async function setup(): Promise<void> {
 }
 
 async function loadMigrations() {
-  const directory = join(import.meta.dirname, '../src/database/migrations');
+  const directory = join(import.meta.dirname, '../../src/database/migrations');
   const files = (await readdir(directory)).filter((file) => file.endsWith('.ts')).sort();
   const modules = await Promise.all(
     files.map(

@@ -14,10 +14,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "lint": "eslint .",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "build": "tsc",
+    "lint": "eslint ."
   },
   "dependencies": {
     "zod": "catalog:"
@@ -26,7 +24,6 @@
     "@base/eslint-config": "workspace:*",
     "@base/tsconfig": "workspace:*",
     "eslint": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }
