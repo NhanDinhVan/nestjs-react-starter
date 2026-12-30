@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { User } from '@src/database/entities/users/user.entity.js';
+import { User } from '@database/entities/users/user.entity.js';
 
 /** A single-use link sent by email. All times are set by the authentication package. */
 @Entity('email_tokens')

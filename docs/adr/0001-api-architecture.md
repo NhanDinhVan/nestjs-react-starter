@@ -23,8 +23,9 @@ Use feature modules.
 ```
 src/
 ├── modules/<feature>/   # controller, service, module
+├── infrastructures/     # Technical services shared by modules: mail, later queue, cache, storage
 ├── database/            # Connection settings, entities and migrations
-├── config/              # Environment validation
+├── configs/             # Environment validation
 ├── common/              # Code shared by several modules (when needed)
 ├── app.module.ts
 ├── app.setup.ts         # Settings shared by the server and e2e tests
@@ -38,15 +39,18 @@ Rules:
 3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
-6. Imports use `./` for the same folder or below, `@src/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
+6. Imports use `./` for the same folder or below and an alias for the rest: `@configs`, `@database/`, `@infrastructures/`, `@modules/`, and `@src/` for files directly in `src/`. An alias that points to a folder reads its `index.ts`, as in `@modules/users`; one that points to a file ends in `.js`. Code in another package is imported by package name. ESLint rejects `../`.
 7. Entities live in `database/entities/<module>/`, one per file, where `<module>` is the module that owns them. Each of these folders has an `index.ts`, and `entities/index.ts` exports them all. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
 8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
-9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests import with `@src/` and `@test/`; ESLint rejects `@test/` in production code.
-10. `config/` and `database/entities/` export their contents through `index.ts`. Code outside the folder imports from there.
+9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests also have the `@test/` alias; ESLint rejects `@test/` in production code.
+10. `configs/`, `database/entities/`, and each folder in `modules/` and `infrastructures/` export what others may use through `index.ts`. Code outside the folder imports from there.
+11. `modules/` holds business features and `infrastructures/` holds technical services. Modules use infrastructures, never the other way round; ESLint enforces this. An infrastructure service receives plain data, such as the link to put in an email.
+12. Infrastructure folders are named after what they do (`storage`), not after a vendor (`s3`). Email texts live together in `infrastructures/mail/`.
+13. A shared folder that holds files of several modules has one subfolder per module, with the same name as in `modules/`: `database/entities/auth/`, `infrastructures/mail/mails/auth/`, `infrastructures/mail/templates/auth/`, `test/e2e/auth/`.
 
 Naming:
 
-- A folder that holds many items of one kind is plural (`modules`, `entities`, `migrations`). A folder for a single concern is singular (`database`, `config`).
+- A folder that holds many items of one kind is plural (`modules`, `infrastructures`, `configs`, `entities`, `migrations`). A folder for a single concern is singular (`database`).
 - A module that manages a resource is plural (`users`). A module that provides a capability is singular (`auth`, `health`).
 - Entity classes are singular (`User`) and tables are plural (`users`).
 

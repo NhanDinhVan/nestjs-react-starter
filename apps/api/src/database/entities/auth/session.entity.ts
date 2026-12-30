@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { User } from '@src/database/entities/users/user.entity.js';
+import { User } from '@database/entities/users/user.entity.js';
 
 /** One User logged in on one browser. All times are set by the authentication package. */
 @Entity('sessions')

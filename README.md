@@ -27,7 +27,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The API runs at http://localhost:3000/api/health.
+The API runs at http://localhost:3000/api/health. Emails sent during development appear at http://localhost:8025.
 
 | Command                   | Description                            |
 | ------------------------- | -------------------------------------- |
@@ -38,8 +38,8 @@ The API runs at http://localhost:3000/api/health.
 | `pnpm lint`               | Lint all packages with ESLint          |
 | `pnpm format`             | Format the repository with Prettier    |
 | `pnpm format:check`       | Check formatting without writing       |
-| `pnpm infra:up`           | Start PostgreSQL                       |
-| `pnpm infra:down`         | Stop PostgreSQL and keep its data      |
+| `pnpm infra:up`           | Start PostgreSQL and Mailpit           |
+| `pnpm infra:down`         | Stop both and keep the database        |
 | `pnpm db:generate <name>` | Create a migration from entity changes |
 | `pnpm db:migrate`         | Apply pending migrations               |
 | `pnpm db:revert`          | Undo the last migration                |

@@ -3,7 +3,14 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "paths": { "@src/*": ["./src/*"], "@test/*": ["./test/*"] },
+    "paths": {
+      "@configs": ["./src/configs/index.ts"],
+      "@database/*": ["./src/database/*/index.ts", "./src/database/*"],
+      "@infrastructures/*": ["./src/infrastructures/*/index.ts", "./src/infrastructures/*"],
+      "@modules/*": ["./src/modules/*/index.ts", "./src/modules/*"],
+      "@src/*": ["./src/*"],
+      "@test/*": ["./test/*"]
+    },
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "types": ["node"],

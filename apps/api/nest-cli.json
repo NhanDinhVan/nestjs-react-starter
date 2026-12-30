@@ -2,6 +2,8 @@
   "$schema": "https://json.schemastore.org/nest-cli",
   "sourceRoot": "src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "assets": ["infrastructures/mail/templates/**/*.html"],
+    "watchAssets": true
   }
 }

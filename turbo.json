@@ -9,7 +9,7 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["NODE_ENV", "PORT", "DATABASE_URL"]
+      "passThroughEnv": ["NODE_ENV", "PORT", "DATABASE_URL", "WEB_URL", "SMTP_URL", "MAIL_FROM"]
     },
     "lint": {
       "dependsOn": ["^lint"]
