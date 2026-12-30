@@ -4,10 +4,11 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "paths": {
+      "@commons/*": ["./src/commons/*/index.ts", "./src/commons/*"],
       "@configs": ["./src/configs/index.ts"],
       "@database/*": ["./src/database/*/index.ts", "./src/database/*"],
       "@infrastructures/*": ["./src/infrastructures/*/index.ts", "./src/infrastructures/*"],
-      "@modules/*": ["./src/modules/*/index.ts", "./src/modules/*"],
+      "@modules/*": ["./src/modules/*"],
       "@src/*": ["./src/*"],
       "@test/*": ["./test/*"]
     },

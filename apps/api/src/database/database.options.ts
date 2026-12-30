@@ -1,19 +1,22 @@
 import type { PostgresDataSourceOptions } from 'typeorm/driver/postgres/PostgresDataSourceOptions.js';
 
-import * as entities from './entities/index.js';
+import * as authEntities from './entities/auth/index.js';
+import * as usersEntities from './entities/users/index.js';
 import { PostgresNamingStrategy } from './naming-strategy.js';
 
-/** Connection settings shared by the API, the migration CLI and the tests. */
-export function createDatabaseOptions(url: string) {
+const ENTITIES = [...Object.values(authEntities), ...Object.values(usersEntities)];
+
+export function buildDatabaseOptions(url: string) {
   return {
     type: 'postgres',
     url,
-    entities: Object.values(entities),
-    namingStrategy: new PostgresNamingStrategy(),
     connectTimeoutMS: 5_000,
-    // Schema changes always go through migrations. Never enable this.
+
+    entities: ENTITIES,
+    namingStrategy: new PostgresNamingStrategy(),
     synchronize: false,
-    // Use PostgreSQL's built-in gen_random_uuid(), which needs no extension.
+
+    // Makes TypeORM use gen_random_uuid(), which PostgreSQL has built in. Nothing is installed.
     uuidExtension: 'pgcrypto',
     installExtensions: false,
   } satisfies PostgresDataSourceOptions;

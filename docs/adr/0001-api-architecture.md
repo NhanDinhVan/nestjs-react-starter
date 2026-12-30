@@ -26,7 +26,7 @@ src/
 ├── infrastructures/     # Technical services shared by modules: mail, later queue, cache, storage
 ├── database/            # Connection settings, entities and migrations
 ├── configs/             # Environment validation
-├── common/              # Code shared by several modules (when needed)
+├── commons/             # Code that supports the modules, by kind: constants, enums, interfaces, filters...
 ├── app.module.ts
 ├── app.setup.ts         # Settings shared by the server and e2e tests
 └── main.ts
@@ -34,31 +34,42 @@ src/
 
 Rules:
 
-1. Controllers handle HTTP and call services. They contain no business logic and never access the database.
+1. Controllers declare routes, pass the input to a service and return its result. They contain no logic, not even conversion, and never access the database. The service returns data whose fields match the response.
 2. Services contain business logic and may use TypeORM's `Repository` directly.
 3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
-5. Code moves to `common/` only when at least two modules use it.
-6. Imports use `./` for the same folder or below and an alias for the rest: `@configs`, `@database/`, `@infrastructures/`, `@modules/`, and `@src/` for files directly in `src/`. An alias that points to a folder reads its `index.ts`, as in `@modules/users`; one that points to a file ends in `.js`. Code in another package is imported by package name. ESLint rejects `../`.
-7. Entities live in `database/entities/<module>/`, one per file, where `<module>` is the module that owns them. Each of these folders has an `index.ts`, and `entities/index.ts` exports them all. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
+5. A module contains only its controller, module and service, plus `dtos/` and `interfaces/` when needed. Everything else, such as constants, enums, filters, guards, strategies and stores, lives in `commons/<kind>/`. Folders in `commons/` have no subfolders. Business modules get their own files there, named after the module (`auth.constant.ts`, `auth-session.store.ts`), and everything technical, such as the database, health checks and mail, shares the `app` file (`app.interface.ts`). A technical topic with many entries gets its own file, such as `error.constant.ts`. Commons may use the database but never a module; ESLint enforces this. Input and output shapes shared with the web app belong in `packages/contracts`, not in `dtos/`.
+6. Imports use `./` for the same folder or below and an alias for the rest: `@commons/`, `@configs`, `@database/`, `@infrastructures/`, `@modules/`, and `@src/` for files directly in `src/`. Code in another package is imported by package name. ESLint rejects `../`.
+7. Entities live in `database/entities/<module>/`, one per file, where `<module>` is the module that owns them. Each new folder is added to `database.options.ts`. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
 8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
 9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests also have the `@test/` alias; ESLint rejects `@test/` in production code.
-10. `configs/`, `database/entities/`, and each folder in `modules/` and `infrastructures/` export what others may use through `index.ts`. Code outside the folder imports from there.
+10. A folder that contains only files has an `index.ts`, and code outside imports from the folder: `@database/entities/users`, `@commons/constants`. A folder with subfolders has none. Modules never have one; import their files directly, as in `@modules/users/users.service.js`.
 11. `modules/` holds business features and `infrastructures/` holds technical services. Modules use infrastructures, never the other way round; ESLint enforces this. An infrastructure service receives plain data, such as the link to put in an email.
 12. Infrastructure folders are named after what they do (`storage`), not after a vendor (`s3`). Email texts live together in `infrastructures/mail/`.
-13. A shared folder that holds files of several modules has one subfolder per module, with the same name as in `modules/`: `database/entities/auth/`, `infrastructures/mail/mails/auth/`, `infrastructures/mail/templates/auth/`, `test/e2e/auth/`.
+13. Outside `commons/`, a shared folder that holds files of several modules has one subfolder per module, with the same name as in `modules/`: `database/entities/auth/`, `infrastructures/mail/mails/auth/`, `test/e2e/auth/`.
 
 Naming:
 
-- A folder that holds many items of one kind is plural (`modules`, `infrastructures`, `configs`, `entities`, `migrations`). A folder for a single concern is singular (`database`).
+- A folder that holds many items of one kind is plural (`modules`, `commons`, `infrastructures`, `configs`, `entities`, `migrations`). A folder for a single concern is singular (`database`).
 - A module that manages a resource is plural (`users`). A module that provides a capability is singular (`auth`, `health`).
 - Entity classes are singular (`User`) and tables are plural (`users`).
+- Constants, enums and enum members are `UPPER_CASE`. ESLint enforces this for enums.
+- A function that turns one thing into another names both: `convertUserToUserResponse`. The same goes for `combine...To...`. A function that creates something from settings is `build...`: `buildDatabaseOptions`.
+
+Code style:
+
+- Extract only what needs it. A value moves to `commons/` when several files use it, when code compares against it (an enum), or when it is a setting people look for in one place, such as how long a Session lasts. Error codes and messages also live together. Everything else stays where it is used: routes in the controller, the subject of an email in its class, validation limits in the schema. The same goes for interfaces and exception classes.
+- Move a value to `packages/contracts` when the web app needs it too.
+- A public method reads as a list of steps. Details go to private methods below it.
+- Add a `convert...To...` function only when the data really changes. If the object already fits, return it as it is.
+- Comment only complex logic whose reason the code cannot show, such as a race condition or a timing attack. Names explain the rest.
+- Blank lines separate the steps of a function. ESLint enforces the common cases.
 
 The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Database code therefore lives in `apps/api`, not in a shared package.
 
 ## Consequences
 
-- A feature's logic can be understood and changed in one folder. Its tables are the exception: they are kept together so the whole data model is visible in one place.
+- A module is small and always looks the same. The price is that a feature is spread out: its tables are in `database/`, its emails in `infrastructures/mail/` and its supporting code in `commons/`, under the same module name.
 - There is little boilerplate, and a complex module can adopt custom repositories or use cases on its own.
 - Services depend on TypeORM, so testing their queries needs a real database.
 - Rules 1, 4 and 8 are not enforced by tooling yet and rely on code review.

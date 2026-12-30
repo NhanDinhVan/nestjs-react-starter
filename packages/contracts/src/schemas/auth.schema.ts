@@ -1,12 +1,8 @@
 import { z } from 'zod';
 
-import { emailSchema } from './user.js';
+import { emailSchema } from './user.schema.js';
 
-export const PASSWORD_MIN_LENGTH = 12;
-export const PASSWORD_MAX_LENGTH = 128;
-
-/** Rules for a new password. Length only: required character types lead to predictable passwords. */
-export const newPasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH);
+export const newPasswordSchema = z.string().min(12).max(128);
 
 export const registerSchema = z.object({
   email: emailSchema,
@@ -17,14 +13,12 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const setPasswordSchema = z.object({
-  /** From the link in the email. A malformed one is reported as INVALID_LINK, not as invalid input. */
   token: z.string().min(1),
   password: newPasswordSchema,
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  /** Not checked against the rules above, so older passwords keep working if the rules change. */
   password: z.string().min(1),
 });
 

@@ -1,8 +1,9 @@
 import type { Mailable } from '@nestjs/mail';
 
-/** For a User whose address was entered in the register form again. */
-export class AlreadyRegisteredMail implements Mailable<{ url: string }> {
-  render({ url }: { url: string }) {
+import type { LinkMailData } from '@commons/interfaces';
+
+export class AlreadyRegisteredMail implements Mailable<LinkMailData> {
+  render({ url }: LinkMailData) {
     return {
       subject: 'You are already registered',
       template: 'auth/already-registered',

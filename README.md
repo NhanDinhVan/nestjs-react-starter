@@ -49,7 +49,7 @@ The API runs at http://localhost:3000/api/health. Emails sent during development
 
 ### Changing the database schema
 
-1. Edit an entity in `apps/api/src/database/entities/<module>/`, or add one and export it from the `index.ts` next to it.
+1. Edit an entity in `apps/api/src/database/entities/<module>/`, or add one and export it from the `index.ts` next to it. Add a new `<module>` folder to `database.options.ts` too.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
 3. Review the generated file in `apps/api/src/database/migrations/` and simplify its SQL where that makes it easier to read. A renamed column can appear as a drop and an add, which loses data.
 4. Run `pnpm db:migrate`, then `pnpm db:check` to confirm that the result matches the entities. CI runs both.

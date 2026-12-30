@@ -1,21 +1,21 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 
+import type { HealthResponse } from '@commons/interfaces';
 import { HealthService } from './health.service.js';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 
-  /** Liveness: the process is running. Does not check dependencies. */
   @Get()
-  check() {
-    return { status: 'ok' };
+  getLiveness(): HealthResponse {
+    return this.healthService.getLiveness();
   }
 
-  /** Readiness: the API can serve requests, including database access. */
   @Get('ready')
-  async ready() {
-    await this.healthService.assertReady();
-    return { status: 'ok' };
+  getReadiness(): Promise<HealthResponse> {
+    return this.healthService.getReadiness();
   }
 }

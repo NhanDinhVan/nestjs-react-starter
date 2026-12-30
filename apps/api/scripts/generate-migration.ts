@@ -1,21 +1,24 @@
-// Usage: pnpm db:generate <name>, e.g. pnpm db:generate add-user-name
 import { execFileSync } from 'node:child_process';
 
+const MIGRATIONS_DIRECTORY = 'src/database/migrations';
+const NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+
 const name = process.argv[2];
-if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) {
+
+if (!name || !NAME_PATTERN.test(name)) {
   console.error('Usage: pnpm db:generate <kebab-case-name>');
   process.exit(1);
 }
 
-const run = (...args: string[]) => execFileSync('pnpm', args, { stdio: 'inherit' });
-const migrations = 'src/database/migrations';
-
 try {
-  run('build');
-  run('typeorm', 'migration:generate', '--pretty', `${migrations}/${name}`);
-  run('exec', 'eslint', '--fix', migrations);
-  run('--workspace-root', 'exec', 'prettier', '--write', `apps/api/${migrations}`);
+  runPnpm('build');
+  runPnpm('typeorm', 'migration:generate', '--pretty', `${MIGRATIONS_DIRECTORY}/${name}`);
+  runPnpm('exec', 'eslint', '--fix', MIGRATIONS_DIRECTORY);
+  runPnpm('--workspace-root', 'exec', 'prettier', '--write', `apps/api/${MIGRATIONS_DIRECTORY}`);
 } catch {
-  // The failing command has already printed its own error.
   process.exit(1);
+}
+
+function runPnpm(...args: string[]): void {
+  execFileSync('pnpm', args, { stdio: 'inherit' });
 }

@@ -5,8 +5,8 @@ const noParentImports = {
   message: 'Use an alias such as "@src/" instead of "../".',
 };
 const ownAlias = {
-  regex: '^@src/(configs|database|infrastructures|modules)(/|$)',
-  message: 'Use the alias of that folder, such as "@modules/users".',
+  regex: '^@src/(commons|configs|database|infrastructures|modules)(/|$)',
+  message: 'Use the alias of that folder, such as "@modules/".',
 };
 const noIndexFile = {
   regex: '^@.*/index\\.js$',
@@ -19,6 +19,11 @@ const noTestHelpers = {
 const noBusinessCode = {
   regex: '^@(modules|database)/',
   message: 'Infrastructures must not know about modules or their data.',
+};
+
+const noModules = {
+  regex: '^@modules/',
+  message: 'Commons must not know about modules.',
 };
 
 const restrictImports = (...patterns) => ({
@@ -38,6 +43,11 @@ export default [
     files: ['src/**/*.ts'],
     ignores: ['src/**/*.spec.ts'],
     rules: restrictImports(noTestHelpers),
+  },
+  {
+    files: ['src/commons/**/*.ts'],
+    ignores: ['src/**/*.spec.ts'],
+    rules: restrictImports(noTestHelpers, noModules),
   },
   {
     files: ['src/infrastructures/**/*.ts'],

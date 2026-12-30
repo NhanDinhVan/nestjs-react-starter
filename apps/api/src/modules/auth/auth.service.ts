@@ -1,0 +1,142 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+import { BadRequestException, Injectable, type Type, UnauthorizedException } from '@nestjs/common';
+import {
+  AuthenticationRegistry,
+  type PasswordResetAccount,
+  type PasswordResetHandler,
+  type PasswordResetLink,
+  PasswordHasher,
+  PasswordResetService,
+  SignInService,
+} from '@nestjs/authentication';
+import { type Mailable, Mailer } from '@nestjs/mail';
+
+import {
+  ERROR_CODE,
+  type ForgotPasswordInput,
+  type LoginInput,
+  type RegisterInput,
+  type SetPasswordInput,
+  type UserResponse,
+} from '@base/contracts';
+import { ERROR_MESSAGES } from '@commons/constants';
+import { LINK_REQUEST_SOURCE } from '@commons/enums';
+import type { LinkMailData } from '@commons/interfaces';
+import type { User } from '@database/entities/users';
+import {
+  AlreadyRegisteredMail,
+  FinishRegistrationMail,
+  ResetPasswordMail,
+} from '@infrastructures/mail/mails/auth';
+import { UsersService } from '@modules/users/users.service.js';
+
+/**
+ * Registering and resetting a password both send a link that lets its holder choose a password.
+ * The authentication package creates and checks the link. It calls findUser(), send() and
+ * updatePassword() itself, without saying which form asked, so linkRequestSource remembers that.
+ */
+@Injectable()
+export class AuthService implements PasswordResetHandler {
+  private readonly linkRequestSource = new AsyncLocalStorage<LINK_REQUEST_SOURCE>();
+
+  constructor(
+    private readonly passwordResetService: PasswordResetService,
+    private readonly signInService: SignInService,
+    private readonly passwordHasher: PasswordHasher,
+    private readonly usersService: UsersService,
+    private readonly mailer: Mailer,
+    registry: AuthenticationRegistry,
+  ) {
+    registry.registerHandler('passwordReset', this);
+  }
+
+  register({ email }: RegisterInput): void {
+    this.requestLink(email, LINK_REQUEST_SOURCE.REGISTER);
+  }
+
+  forgotPassword({ email }: ForgotPasswordInput): void {
+    this.requestLink(email, LINK_REQUEST_SOURCE.FORGOT_PASSWORD);
+  }
+
+  async setPassword({ token, password }: SetPasswordInput): Promise<UserResponse> {
+    const result = await this.passwordResetService.reset(token, password, { signIn: true });
+
+    if (!result) {
+      throw new BadRequestException(ERROR_MESSAGES.INVALID_LINK, {
+        errorCode: ERROR_CODE.INVALID_LINK,
+      });
+    }
+
+    const user = await this.usersService.getUserById(result.userId);
+
+    return this.usersService.convertUserToUserResponse(user);
+  }
+
+  async login({ email, password }: LoginInput): Promise<UserResponse> {
+    const user = await this.verifyCredentials(email, password);
+
+    await this.signInService.signIn(user.id, { method: 'password' });
+
+    return this.usersService.convertUserToUserResponse(user);
+  }
+
+  async logout(): Promise<void> {
+    await this.signInService.signOut();
+  }
+
+  getCurrentUser(user: User): UserResponse {
+    return this.usersService.convertUserToUserResponse(user);
+  }
+
+  async findUser(email: string): Promise<PasswordResetAccount | null> {
+    if (this.isRegistering()) {
+      await this.usersService.createPendingUser(email);
+    }
+
+    return this.usersService.findUserWithPasswordHash(email);
+  }
+
+  async send({ email, url }: PasswordResetLink): Promise<void> {
+    const user = await this.usersService.findUserWithPasswordHash(email);
+    const hasPassword = Boolean(user?.passwordHash);
+
+    await this.mailer.send(this.selectLinkMail(hasPassword), { to: email, data: { url } });
+  }
+
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    await this.usersService.updatePasswordHash(userId, passwordHash);
+  }
+
+  /** Returns before the address is looked up, so neither the answer nor its timing reveals a User. */
+  private requestLink(email: string, source: LINK_REQUEST_SOURCE): void {
+    this.linkRequestSource.run(source, () => this.passwordResetService.request(email));
+  }
+
+  private isRegistering(): boolean {
+    return this.linkRequestSource.getStore() === LINK_REQUEST_SOURCE.REGISTER;
+  }
+
+  private selectLinkMail(hasPassword: boolean): Type<Mailable<LinkMailData>> {
+    if (!hasPassword) {
+      return FinishRegistrationMail;
+    }
+
+    return this.isRegistering() ? AlreadyRegisteredMail : ResetPasswordMail;
+  }
+
+  /** Takes the same time for an unknown address and a Pending user, which have no hash. */
+  private async verifyCredentials(email: string, password: string): Promise<User> {
+    const user = await this.usersService.findUserWithPasswordHash(email);
+    const passwordHash = user?.passwordHash ?? undefined;
+    const isCorrect = await this.passwordHasher.verify(password, passwordHash);
+
+    if (!user || !isCorrect) {
+      throw new UnauthorizedException(ERROR_MESSAGES.INVALID_CREDENTIALS, {
+        errorCode: ERROR_CODE.INVALID_CREDENTIALS,
+      });
+    }
+
+    return user;
+  }
+}

@@ -18,6 +18,8 @@
     "typeorm": "typeorm -d dist/database/data-source.js"
   },
   "dependencies": {
+    "@base/contracts": "workspace:*",
+    "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",

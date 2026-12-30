@@ -4,43 +4,60 @@ import { join } from 'node:path';
 import { Client } from 'pg';
 import { DataSource, type MigrationInterface } from 'typeorm';
 
-import { createDatabaseOptions } from '@database/database.options.js';
+import { buildDatabaseOptions } from '@database/database.options.js';
 import { TEST_DATABASE_URL } from './test-database.js';
 
-/** Recreates the test database from migrations, so every run also tests the migrations. */
+const TEST_DATABASE_SUFFIX = '_test';
+const MAINTENANCE_DATABASE = 'postgres';
+const MIGRATIONS_DIRECTORY = join(import.meta.dirname, '../../src/database/migrations');
+
 export default async function setup(): Promise<void> {
-  const url = new URL(TEST_DATABASE_URL);
+  await recreateDatabase(TEST_DATABASE_URL);
+  await runMigrations(TEST_DATABASE_URL);
+}
+
+async function recreateDatabase(databaseUrl: string): Promise<void> {
+  const url = new URL(databaseUrl);
   const database = url.pathname.slice(1);
 
-  if (!database.endsWith('_test')) {
-    throw new Error(`Refusing to reset "${database}": the test database name must end with _test`);
+  if (!database.endsWith(TEST_DATABASE_SUFFIX)) {
+    throw new Error(
+      `Refusing to reset "${database}": the test database name must end with ${TEST_DATABASE_SUFFIX}`,
+    );
   }
 
-  url.pathname = '/postgres';
+  url.pathname = MAINTENANCE_DATABASE;
+
   const client = new Client({ connectionString: url.href });
-  await client.connect();
   const name = client.escapeIdentifier(database);
+
+  await client.connect();
   await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
   await client.query(`CREATE DATABASE ${name}`);
   await client.end();
+}
 
+async function runMigrations(databaseUrl: string): Promise<void> {
   const dataSource = new DataSource({
-    ...createDatabaseOptions(TEST_DATABASE_URL),
+    ...buildDatabaseOptions(databaseUrl),
     migrations: await loadMigrations(),
   });
+
   await dataSource.initialize();
   await dataSource.runMigrations();
   await dataSource.destroy();
 }
 
 async function loadMigrations() {
-  const directory = join(import.meta.dirname, '../../src/database/migrations');
-  const files = (await readdir(directory)).filter((file) => file.endsWith('.ts')).sort();
+  const files = (await readdir(MIGRATIONS_DIRECTORY)).filter((file) => file.endsWith('.ts')).sort();
   const modules = await Promise.all(
     files.map(
       (file) =>
-        import(join(directory, file)) as Promise<Record<string, new () => MigrationInterface>>,
+        import(join(MIGRATIONS_DIRECTORY, file)) as Promise<
+          Record<string, new () => MigrationInterface>
+        >,
     ),
   );
+
   return modules.flatMap((module) => Object.values(module));
 }

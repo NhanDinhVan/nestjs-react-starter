@@ -1,14 +1,13 @@
+import type { EmailTokenPurpose } from '@nestjs/authentication';
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { User } from '@database/entities/users/user.entity.js';
 
-/** A single-use link sent by email. All times are set by the authentication package. */
 @Entity('email_tokens')
 export class EmailToken {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  /** Hash of the token in the link. The token itself is never stored. */
   @Column({ name: 'token_hash', type: 'text', unique: true })
   tokenHash!: string;
 
@@ -21,13 +20,11 @@ export class EmailToken {
   user?: User;
 
   @Column({ type: 'text' })
-  purpose!: 'password-reset' | 'email-verification';
+  purpose!: EmailTokenPurpose;
 
-  /** The link only works while the User still has this address. */
   @Column({ type: 'text' })
   email!: string;
 
-  /** Derived from the password hash, so changing the password makes the link useless. */
   @Column({ type: 'text', nullable: true })
   fingerprint!: string | null;
 

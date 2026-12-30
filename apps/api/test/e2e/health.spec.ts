@@ -1,13 +1,12 @@
-import type { INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createTestApp } from '@test/helpers/create-test-app.js';
+import { createTestApp, type TestApp } from '@test/helpers/create-test-app.js';
 
 describe('Health', () => {
-  let app: INestApplication<App>;
+  let app: TestApp;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -18,12 +17,16 @@ describe('Health', () => {
   });
 
   it('GET /api/health returns ok', async () => {
-    const response = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const response = await request(app.getHttpServer()).get('/api/health').expect(HttpStatus.OK);
+
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('GET /api/health/ready returns ok when the database answers', async () => {
-    const response = await request(app.getHttpServer()).get('/api/health/ready').expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/api/health/ready')
+      .expect(HttpStatus.OK);
+
     expect(response.body).toEqual({ status: 'ok' });
   });
 
@@ -33,7 +36,9 @@ describe('Health', () => {
       .spyOn(app.get(DataSource), 'query')
       .mockRejectedValueOnce(new Error('connect ECONNREFUSED'));
 
-    const response = await request(app.getHttpServer()).get('/api/health/ready').expect(503);
+    const response = await request(app.getHttpServer())
+      .get('/api/health/ready')
+      .expect(HttpStatus.SERVICE_UNAVAILABLE);
 
     expect(response.text).not.toContain('ECONNREFUSED');
     query.mockRestore();
