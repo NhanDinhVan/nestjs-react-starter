@@ -15,6 +15,22 @@ Work in progress. The architecture, layout and tech stack below describe the tar
 | 4     | End-to-end feature                               | Planned     |
 | 5     | Template polish, deployment docs                 | Planned     |
 
+## Getting started
+
+Requires Node.js 24+ and pnpm 11.
+
+```bash
+pnpm install
+pnpm build
+```
+
+| Command             | Description                         |
+| ------------------- | ----------------------------------- |
+| `pnpm build`        | Build all packages                  |
+| `pnpm lint`         | Lint all packages with ESLint       |
+| `pnpm format`       | Format the repository with Prettier |
+| `pnpm format:check` | Check formatting without writing    |
+
 ## Architecture
 
 Both applications consume the same shared packages; API contracts are defined once in `packages/contracts` and enforced on both sides.
