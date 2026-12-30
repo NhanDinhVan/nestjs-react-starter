@@ -22,8 +22,8 @@ Use feature modules.
 
 ```
 src/
-├── modules/<feature>/   # controller, service, module, tests
-├── database/            # Prisma connection (planned)
+├── modules/<feature>/   # controller, service, entity, module, tests
+├── database/            # Connection settings and migrations
 ├── config/              # Environment validation
 ├── common/              # Code shared by several modules (when needed)
 ├── app.module.ts
@@ -33,17 +33,17 @@ src/
 
 Rules:
 
-1. Controllers handle HTTP and call services. They contain no business logic and never use Prisma.
-2. Services contain business logic and may use Prisma directly.
-3. Extract a repository only when a query is reused, or is long enough to hide the business logic.
+1. Controllers handle HTTP and call services. They contain no business logic and never access the database.
+2. Services contain business logic and may use TypeORM's `Repository` directly.
+3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
 
-The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Prisma therefore lives in `apps/api`, not in a shared package.
+The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Database code therefore lives in `apps/api`, not in a shared package.
 
 ## Consequences
 
 - A feature can be understood and changed in one folder.
-- There is little boilerplate, and a complex module can adopt repositories or use cases on its own.
-- Services depend on Prisma, so testing their queries needs a real database.
+- There is little boilerplate, and a complex module can adopt custom repositories or use cases on its own.
+- Services depend on TypeORM, so testing their queries needs a real database.
 - Rules 1 and 4 are not enforced by tooling yet and rely on code review.

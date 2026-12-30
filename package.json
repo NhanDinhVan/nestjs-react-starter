@@ -14,7 +14,12 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @base/api db:generate",
+    "db:migrate": "pnpm --filter @base/api db:migrate",
+    "db:revert": "pnpm --filter @base/api db:revert",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
   },
   "devDependencies": {
     "prettier": "catalog:",

@@ -9,7 +9,7 @@ Work in progress. The architecture, layout and tech stack below describe the tar
 | Phase | Scope                                            | Status      |
 | ----- | ------------------------------------------------ | ----------- |
 | 0     | Monorepo foundation, tooling, CI                 | In progress |
-| 1     | NestJS core, Prisma, Docker Compose              | In progress |
+| 1     | NestJS core, TypeORM, Docker Compose             | In progress |
 | 2     | First domain, auth, Redis/BullMQ/S3, API testing | Planned     |
 | 3     | Web skeleton (Feature-Sliced Design)             | Planned     |
 | 4     | End-to-end feature                               | Planned     |
@@ -17,25 +17,41 @@ Work in progress. The architecture, layout and tech stack below describe the tar
 
 ## Getting started
 
-Requires Node.js 24+ and pnpm 11.
+Requires Node.js 24+, pnpm 11 and Docker.
 
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
+pnpm infra:up
+pnpm db:migrate
 pnpm dev
 ```
 
 The API runs at http://localhost:3000/api/health.
 
-| Command             | Description                         |
-| ------------------- | ----------------------------------- |
-| `pnpm dev`          | Start all apps in watch mode        |
-| `pnpm build`        | Build all packages and apps         |
-| `pnpm test`         | Run all tests                       |
-| `pnpm typecheck`    | Type-check apps, including tests    |
-| `pnpm lint`         | Lint all packages with ESLint       |
-| `pnpm format`       | Format the repository with Prettier |
-| `pnpm format:check` | Check formatting without writing    |
+| Command                   | Description                            |
+| ------------------------- | -------------------------------------- |
+| `pnpm dev`                | Start all apps in watch mode           |
+| `pnpm build`              | Build all packages and apps            |
+| `pnpm test`               | Run all tests                          |
+| `pnpm typecheck`          | Type-check apps, including tests       |
+| `pnpm lint`               | Lint all packages with ESLint          |
+| `pnpm format`             | Format the repository with Prettier    |
+| `pnpm format:check`       | Check formatting without writing       |
+| `pnpm infra:up`           | Start PostgreSQL                       |
+| `pnpm infra:down`         | Stop PostgreSQL and keep its data      |
+| `pnpm db:generate <name>` | Create a migration from entity changes |
+| `pnpm db:migrate`         | Apply pending migrations               |
+| `pnpm db:revert`          | Undo the last migration                |
+
+`pnpm test` needs PostgreSQL. It recreates a separate `app_test` database on every run and never touches development data.
+
+### Changing the database schema
+
+1. Edit or add an entity in `apps/api/src/modules/<feature>/`.
+2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
+3. Review the generated file in `apps/api/src/database/migrations/`. A renamed column can appear as a drop and an add, which loses data.
+4. Run `pnpm db:migrate` and commit the migration together with the entity.
 
 ## Architecture
 
@@ -48,7 +64,7 @@ apps/web  (React SPA · FSD)
     │  REST · types validated by packages/contracts
     ▼
 apps/api  (NestJS · modular)
-    ├── PostgreSQL   (Prisma ORM)
+    ├── PostgreSQL   (TypeORM)
     ├── Redis        (cache · BullMQ queues)
     └── AWS S3       (file storage)
 
@@ -76,7 +92,7 @@ source-base-monorepo/
 | Area         | Technologies                                                             |
 | ------------ | ------------------------------------------------------------------------ |
 | Monorepo     | pnpm workspaces · Turborepo                                              |
-| API          | NestJS · PostgreSQL (Prisma) · Redis · BullMQ · AWS S3                   |
+| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ · AWS S3                  |
 | Web          | React (Vite) · FSD · TanStack Query · Zustand · Tailwind CSS + shadcn/ui |
 | Shared       | TypeScript · Zod · ESLint + Prettier · Vitest                            |
 | Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                        |

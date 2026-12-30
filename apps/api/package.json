@@ -6,20 +6,27 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
+    "db:generate": "node scripts/generate-migration.ts",
+    "db:migrate": "nest build && pnpm typeorm migration:run",
+    "db:revert": "nest build && pnpm typeorm migration:revert",
     "dev": "nest start --watch",
     "lint": "eslint .",
     "start": "node dist/main.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "typeorm": "typeorm -d dist/database/data-source.js"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/typeorm": "catalog:",
     "helmet": "catalog:",
+    "pg": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
+    "typeorm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -28,6 +35,7 @@
     "@nestjs/cli": "catalog:",
     "@nestjs/testing": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/supertest": "catalog:",
     "eslint": "catalog:",
     "supertest": "catalog:",

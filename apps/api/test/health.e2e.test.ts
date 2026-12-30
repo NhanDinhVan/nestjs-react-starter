@@ -1,20 +1,16 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DataSource } from 'typeorm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { AppModule } from '../src/app.module.js';
-import { setupApp } from '../src/app.setup.js';
+import { createTestApp } from './create-test-app.js';
 
 describe('Health (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    setupApp(app);
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {
@@ -24,6 +20,23 @@ describe('Health (e2e)', () => {
   it('GET /api/health returns ok', async () => {
     const response = await request(app.getHttpServer()).get('/api/health').expect(200);
     expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('GET /api/health/ready returns ok when the database answers', async () => {
+    const response = await request(app.getHttpServer()).get('/api/health/ready').expect(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('GET /api/health/ready returns 503 when the database fails', async () => {
+    app.useLogger(false);
+    const query = vi
+      .spyOn(app.get(DataSource), 'query')
+      .mockRejectedValueOnce(new Error('connect ECONNREFUSED'));
+
+    const response = await request(app.getHttpServer()).get('/api/health/ready').expect(503);
+
+    expect(response.text).not.toContain('ECONNREFUSED');
+    query.mockRestore();
   });
 
   it('sets security headers', async () => {
