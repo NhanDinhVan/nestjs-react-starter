@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Client } from 'pg';
 import { DataSource, type MigrationInterface } from 'typeorm';
 
-import { createDatabaseOptions } from '../src/database/database.options.js';
+import { createDatabaseOptions } from '@/database/database.options.js';
 import { TEST_DATABASE_URL } from './database.js';
 
 /** Recreates the test database from migrations, so every run also tests the migrations. */

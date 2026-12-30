@@ -38,6 +38,7 @@ Rules:
 3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
+6. Imports use `./` for the same folder or below, `@/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
 
 The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Database code therefore lives in `apps/api`, not in a shared package.
 

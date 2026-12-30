@@ -3,7 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource, type Repository } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { User } from '../src/modules/users/user.entity.js';
+import { User } from '@/modules/users/user.entity.js';
 import { createTestApp } from './create-test-app.js';
 
 describe('User entity (database)', () => {
