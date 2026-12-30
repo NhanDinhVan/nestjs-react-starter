@@ -6,14 +6,14 @@ A monorepo template that serves as the **shared foundation for my personal proje
 
 Work in progress. The architecture, layout and tech stack below describe the target state; this table tracks what actually exists.
 
-| Phase | Scope | Status |
-|---|---|---|
-| 0 | Monorepo foundation, tooling, CI | In progress |
-| 1 | NestJS core, Prisma, Docker Compose | Planned |
-| 2 | First domain, auth, Redis/BullMQ/S3, API testing | Planned |
-| 3 | Web skeleton (Feature-Sliced Design) | Planned |
-| 4 | End-to-end feature | Planned |
-| 5 | Template polish, deployment docs | Planned |
+| Phase | Scope                                            | Status      |
+| ----- | ------------------------------------------------ | ----------- |
+| 0     | Monorepo foundation, tooling, CI                 | In progress |
+| 1     | NestJS core, Prisma, Docker Compose              | Planned     |
+| 2     | First domain, auth, Redis/BullMQ/S3, API testing | Planned     |
+| 3     | Web skeleton (Feature-Sliced Design)             | Planned     |
+| 4     | End-to-end feature                               | Planned     |
+| 5     | Template polish, deployment docs                 | Planned     |
 
 ## Architecture
 
@@ -50,10 +50,10 @@ source-base-monorepo/
 
 ## Tech Stack
 
-| Area | Technologies |
-|---|---|
-| Monorepo | pnpm workspaces · Turborepo |
-| API | NestJS · PostgreSQL (Prisma) · Redis · BullMQ · AWS S3 |
-| Web | React (Vite) · FSD · TanStack Query · Zustand · Tailwind CSS + shadcn/ui |
-| Shared | TypeScript · Zod · ESLint + Prettier · Vitest |
-| Quality & CI | Husky · lint-staged · commitlint · GitHub Actions |
+| Area         | Technologies                                                             |
+| ------------ | ------------------------------------------------------------------------ |
+| Monorepo     | pnpm workspaces · Turborepo                                              |
+| API          | NestJS · PostgreSQL (Prisma) · Redis · BullMQ · AWS S3                   |
+| Web          | React (Vite) · FSD · TanStack Query · Zustand · Tailwind CSS + shadcn/ui |
+| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest                            |
+| Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                        |
