@@ -1,0 +1,49 @@
+# ADR-0001: API architecture
+
+- Status: Accepted
+- Date: 2026-12-30
+
+## Context
+
+`apps/api` is a NestJS application and the starting point for future personal projects. It needs a structure that is quick to work with for one person or a small team, and that can grow when a specific area becomes complex.
+
+We looked at how 11 open-source NestJS projects organise their code: Hoppscotch, Cal.com, ToolJet, Amplication, AFFiNE, Ghostfolio, Teable, Immich, Vendure, Novu and Twenty.
+
+## Options considered
+
+1. **Feature modules**: everything for one feature lives in one folder. The most common approach in the projects reviewed (Hoppscotch, Cal.com, ToolJet and others).
+2. **Folders by technical layer**: `controllers/`, `services/`, `repositories/` (Immich, similar in Vendure). Clear rules, but one change touches many folders.
+3. **One class per use case** (Novu). Small, focused files, but many of them.
+4. **Domain-Driven Design** with a framework-independent core (Teable v2). Suits complex domains, at the cost of many abstractions.
+
+## Decision
+
+Use feature modules.
+
+```
+src/
+├── modules/<feature>/   # controller, service, module, tests
+├── database/            # Prisma connection (planned)
+├── config/              # Environment validation
+├── common/              # Code shared by several modules (when needed)
+├── app.module.ts
+├── app.setup.ts         # Settings shared by the server and e2e tests
+└── main.ts
+```
+
+Rules:
+
+1. Controllers handle HTTP and call services. They contain no business logic and never use Prisma.
+2. Services contain business logic and may use Prisma directly.
+3. Extract a repository only when a query is reused, or is long enough to hide the business logic.
+4. A module reads another module's data through the services that module exports, not by querying its tables.
+5. Code moves to `common/` only when at least two modules use it.
+
+The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Prisma therefore lives in `apps/api`, not in a shared package.
+
+## Consequences
+
+- A feature can be understood and changed in one folder.
+- There is little boilerplate, and a complex module can adopt repositories or use cases on its own.
+- Services depend on Prisma, so testing their queries needs a real database.
+- Rules 1 and 4 are not enforced by tooling yet and rely on code review.

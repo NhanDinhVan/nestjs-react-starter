@@ -9,7 +9,7 @@ Work in progress. The architecture, layout and tech stack below describe the tar
 | Phase | Scope                                            | Status      |
 | ----- | ------------------------------------------------ | ----------- |
 | 0     | Monorepo foundation, tooling, CI                 | In progress |
-| 1     | NestJS core, Prisma, Docker Compose              | Planned     |
+| 1     | NestJS core, Prisma, Docker Compose              | In progress |
 | 2     | First domain, auth, Redis/BullMQ/S3, API testing | Planned     |
 | 3     | Web skeleton (Feature-Sliced Design)             | Planned     |
 | 4     | End-to-end feature                               | Planned     |
@@ -21,17 +21,25 @@ Requires Node.js 24+ and pnpm 11.
 
 ```bash
 pnpm install
-pnpm build
+cp apps/api/.env.example apps/api/.env
+pnpm dev
 ```
+
+The API runs at http://localhost:3000/api/health.
 
 | Command             | Description                         |
 | ------------------- | ----------------------------------- |
-| `pnpm build`        | Build all packages                  |
+| `pnpm dev`          | Start all apps in watch mode        |
+| `pnpm build`        | Build all packages and apps         |
+| `pnpm test`         | Run all tests                       |
+| `pnpm typecheck`    | Type-check apps, including tests    |
 | `pnpm lint`         | Lint all packages with ESLint       |
 | `pnpm format`       | Format the repository with Prettier |
 | `pnpm format:check` | Check formatting without writing    |
 
 ## Architecture
+
+Decisions are recorded in [docs/adr](docs/adr).
 
 Both applications consume the same shared packages; API contracts are defined once in `packages/contracts` and enforced on both sides.
 
@@ -56,7 +64,6 @@ source-base-monorepo/
 │   └── web/              # React SPA (Feature-Sliced Design)
 ├── packages/
 │   ├── contracts/        # Zod schemas shared between API & Web
-│   ├── database/         # Prisma schema, migrations & client
 │   ├── eslint-config/    # Shared ESLint config
 │   ├── tsconfig/         # Shared TypeScript configs
 │   └── utils/            # Common helpers
