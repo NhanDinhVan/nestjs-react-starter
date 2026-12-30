@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Single source of truth for dependency versions; packages reference "catalog:".
+catalog:
+  turbo: ^2.11.18
+  # Keep below 6.1: typescript-eslint supports TypeScript <6.1.0 only.
+  typescript: ~6.0.3
