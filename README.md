@@ -11,7 +11,7 @@ Work in progress. The architecture, layout and tech stack below describe the tar
 | 0     | Monorepo foundation, tooling, CI                 | In progress |
 | 1     | NestJS core, TypeORM, Docker Compose             | In progress |
 | 2     | First domain, auth, Redis/BullMQ/S3, API testing | Planned     |
-| 3     | Web skeleton (Feature-Sliced Design)             | Planned     |
+| 3     | Web skeleton (Feature-Sliced Design)             | In progress |
 | 4     | End-to-end feature                               | Planned     |
 | 5     | Template polish, deployment docs                 | Planned     |
 
@@ -27,7 +27,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The API runs at http://localhost:3000/api/health. Emails sent during development appear at http://localhost:8025.
+The web app runs at http://localhost:5173 and the API at http://localhost:3000/api/health. Emails sent during development appear at http://localhost:8025.
 
 | Command                   | Description                            |
 | ------------------------- | -------------------------------------- |
@@ -35,7 +35,7 @@ The API runs at http://localhost:3000/api/health. Emails sent during development
 | `pnpm build`              | Build all packages and apps            |
 | `pnpm test`               | Run all tests                          |
 | `pnpm typecheck`          | Type-check apps, including tests       |
-| `pnpm lint`               | Lint all packages with ESLint          |
+| `pnpm lint`               | Run ESLint, and Steiger for the web    |
 | `pnpm format`             | Format the repository with Prettier    |
 | `pnpm format:check`       | Check formatting without writing       |
 | `pnpm infra:up`           | Start PostgreSQL and Mailpit           |
@@ -91,10 +91,10 @@ source-base-monorepo/
 
 ## Tech Stack
 
-| Area         | Technologies                                                             |
-| ------------ | ------------------------------------------------------------------------ |
-| Monorepo     | pnpm workspaces · Turborepo                                              |
-| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ · AWS S3                  |
-| Web          | React (Vite) · FSD · TanStack Query · Zustand · Tailwind CSS + shadcn/ui |
-| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest                            |
-| Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                        |
+| Area         | Technologies                                                              |
+| ------------ | ------------------------------------------------------------------------- |
+| Monorepo     | pnpm workspaces · Turborepo                                               |
+| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ · AWS S3                   |
+| Web          | React (Vite) · FSD · TanStack Router and Query · Tailwind CSS + shadcn/ui |
+| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest                             |
+| Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                         |
