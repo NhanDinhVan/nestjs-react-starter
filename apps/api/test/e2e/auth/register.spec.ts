@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ERROR_CODE } from '@base/contracts';
@@ -21,6 +21,9 @@ import {
   waitForMail,
 } from '@test/helpers/auth.js';
 import { createTestApp, type TestApp } from '@test/helpers/create-test-app.js';
+
+const DAY = 24 * 60 * 60 * 1000;
+const ago = (days: number) => new Date(Date.now() - days * DAY);
 
 describe('Register', () => {
   let app: TestApp;
@@ -161,5 +164,36 @@ describe('Register', () => {
 
     expect(response.body.code).toBe(ERROR_CODE.INVALID_INPUT);
     expect(getInbox(app).mails).toHaveLength(before);
+  });
+
+  it('removes Pending users after 7 days, unless they have a valid link', async () => {
+    const [abandoned, recent] = [createEmail(), createEmail()];
+    const [withLink, registered] = [createEmail(), createEmail()];
+    const users = app.get(DataSource).getRepository(User);
+    const emailTokens = app.get(DataSource).getRepository(EmailToken);
+
+    await registerUser(app, registered);
+
+    for (const email of [abandoned, recent, withLink]) {
+      await postRegister(app, { email }).expect(HttpStatus.ACCEPTED);
+      await waitForMail(app, email);
+    }
+
+    await users.update({ email: In([abandoned, withLink, registered]) }, { createdAt: ago(8) });
+    await users.update({ email: recent }, { createdAt: ago(6) });
+    await emailTokens.update({ email: In([abandoned, recent]) }, { expiresAt: ago(0) });
+
+    const newcomer = createEmail();
+
+    await postRegister(app, { email: newcomer }).expect(HttpStatus.ACCEPTED);
+    await waitForMail(app, newcomer);
+
+    const remaining = await users.findBy({
+      email: In([abandoned, recent, withLink, registered]),
+    });
+
+    expect(remaining.map(({ email }) => email).sort()).toEqual(
+      [recent, withLink, registered].sort(),
+    );
   });
 });

@@ -14,15 +14,16 @@ import { type Mailable, Mailer } from '@nestjs/mail';
 
 import {
   ERROR_CODE,
-  type ForgotPasswordInput,
-  type LoginInput,
-  type RegisterInput,
-  type SetPasswordInput,
+  type ForgotPasswordRequest,
+  type LoginRequest,
+  type RegisterRequest,
+  type SetPasswordRequest,
   type UserResponse,
 } from '@base/contracts';
-import { ERROR_MESSAGES } from '@commons/constants';
+import { ABANDONED_PENDING_USER_AGE, ERROR_MESSAGES } from '@commons/constants';
 import { LINK_REQUEST_SOURCE } from '@commons/enums';
 import type { LinkMailData } from '@commons/interfaces';
+import { EmailTokenStore } from '@commons/stores';
 import type { User } from '@database/entities/users';
 import {
   AlreadyRegisteredMail,
@@ -45,21 +46,22 @@ export class AuthService implements PasswordResetHandler {
     private readonly signInService: SignInService,
     private readonly passwordHasher: PasswordHasher,
     private readonly usersService: UsersService,
+    private readonly emailTokenStore: EmailTokenStore,
     private readonly mailer: Mailer,
     registry: AuthenticationRegistry,
   ) {
     registry.registerHandler('passwordReset', this);
   }
 
-  register({ email }: RegisterInput): void {
+  register({ email }: RegisterRequest): void {
     this.requestLink(email, LINK_REQUEST_SOURCE.REGISTER);
   }
 
-  forgotPassword({ email }: ForgotPasswordInput): void {
+  forgotPassword({ email }: ForgotPasswordRequest): void {
     this.requestLink(email, LINK_REQUEST_SOURCE.FORGOT_PASSWORD);
   }
 
-  async setPassword({ token, password }: SetPasswordInput): Promise<UserResponse> {
+  async setPassword({ token, password }: SetPasswordRequest): Promise<UserResponse> {
     const result = await this.passwordResetService.reset(token, password, { signIn: true });
 
     if (!result) {
@@ -73,7 +75,7 @@ export class AuthService implements PasswordResetHandler {
     return this.usersService.convertUserToUserResponse(user);
   }
 
-  async login({ email, password }: LoginInput): Promise<UserResponse> {
+  async login({ email, password }: LoginRequest): Promise<UserResponse> {
     const user = await this.verifyCredentials(email, password);
 
     await this.signInService.signIn(user.id, { method: 'password' });
@@ -91,6 +93,7 @@ export class AuthService implements PasswordResetHandler {
 
   async findUser(email: string): Promise<PasswordResetAccount | null> {
     if (this.isRegistering()) {
+      await this.deleteAbandonedPendingUsers();
       await this.usersService.createPendingUser(email);
     }
 
@@ -111,6 +114,13 @@ export class AuthService implements PasswordResetHandler {
   /** Returns before the address is looked up, so neither the answer nor its timing reveals a User. */
   private requestLink(email: string, source: LINK_REQUEST_SOURCE): void {
     this.linkRequestSource.run(source, () => this.passwordResetService.request(email));
+  }
+
+  private async deleteAbandonedPendingUsers(): Promise<void> {
+    const createdBefore = new Date(Date.now() - ABANDONED_PENDING_USER_AGE);
+    const userIdsToKeep = await this.emailTokenStore.listUserIdsWithValidToken();
+
+    await this.usersService.deletePendingUsers(createdBefore, userIdsToKeep);
   }
 
   private isRegistering(): boolean {

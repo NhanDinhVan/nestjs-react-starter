@@ -5,6 +5,7 @@ import { ERROR_CODE } from '@base/contracts';
 export const ERROR_MESSAGES = {
   INVALID_CREDENTIALS: 'Wrong email or password',
   INVALID_LINK: 'The link is invalid or has expired',
+  TOO_MANY_REQUESTS: 'Too many attempts, try again later',
   DATABASE_UNREACHABLE: 'Database is not reachable',
 } as const;
 

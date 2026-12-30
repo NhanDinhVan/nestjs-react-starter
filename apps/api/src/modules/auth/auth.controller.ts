@@ -1,17 +1,18 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 
 import {
-  type ForgotPasswordInput,
-  forgotPasswordSchema,
-  type LoginInput,
-  loginSchema,
-  type RegisterInput,
-  registerSchema,
-  type SetPasswordInput,
-  setPasswordSchema,
+  type ForgotPasswordRequest,
+  forgotPasswordRequestSchema,
+  type LoginRequest,
+  loginRequestSchema,
+  type RegisterRequest,
+  registerRequestSchema,
+  type SetPasswordRequest,
+  setPasswordRequestSchema,
   type UserResponse,
 } from '@base/contracts';
+import { LinkLimitGuard, LoginLimitGuard } from '@commons/guards';
 import type { User } from '@database/entities/users';
 import { AuthService } from './auth.service.js';
 
@@ -21,30 +22,37 @@ export class AuthController {
 
   @Public()
   @Post('register')
+  @UseGuards(LinkLimitGuard)
   @HttpCode(HttpStatus.ACCEPTED)
-  register(@Body({ schema: registerSchema }) input: RegisterInput): void {
-    return this.authService.register(input);
+  register(@Body({ schema: registerRequestSchema }) request: RegisterRequest): void {
+    return this.authService.register(request);
   }
 
   @Public()
   @Post('forgot-password')
+  @UseGuards(LinkLimitGuard)
   @HttpCode(HttpStatus.ACCEPTED)
-  forgotPassword(@Body({ schema: forgotPasswordSchema }) input: ForgotPasswordInput): void {
-    return this.authService.forgotPassword(input);
+  forgotPassword(
+    @Body({ schema: forgotPasswordRequestSchema }) request: ForgotPasswordRequest,
+  ): void {
+    return this.authService.forgotPassword(request);
   }
 
   @Public()
   @Post('set-password')
   @HttpCode(HttpStatus.OK)
-  setPassword(@Body({ schema: setPasswordSchema }) input: SetPasswordInput): Promise<UserResponse> {
-    return this.authService.setPassword(input);
+  setPassword(
+    @Body({ schema: setPasswordRequestSchema }) request: SetPasswordRequest,
+  ): Promise<UserResponse> {
+    return this.authService.setPassword(request);
   }
 
   @Public()
   @Post('login')
+  @UseGuards(LoginLimitGuard)
   @HttpCode(HttpStatus.OK)
-  login(@Body({ schema: loginSchema }) input: LoginInput): Promise<UserResponse> {
-    return this.authService.login(input);
+  login(@Body({ schema: loginRequestSchema }) request: LoginRequest): Promise<UserResponse> {
+    return this.authService.login(request);
   }
 
   @Public()

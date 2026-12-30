@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
+import { In, IsNull, LessThan, Not, type Repository } from 'typeorm';
 
 import type { UserResponse } from '@base/contracts';
 import { User } from '@database/entities/users';
@@ -26,6 +26,14 @@ export class UsersService {
 
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.userRepository.update({ id }, { passwordHash });
+  }
+
+  async deletePendingUsers(createdBefore: Date, userIdsToKeep: string[]): Promise<void> {
+    await this.userRepository.delete({
+      id: Not(In(userIdsToKeep)),
+      passwordHash: IsNull(),
+      createdAt: LessThan(createdBefore),
+    });
   }
 
   convertUserToUserResponse(user: User): UserResponse {

@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule, type AuthenticationModuleOptions } from '@nestjs/authentication';
 import { ConfigService } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { LINK_TTL, SESSION_ABSOLUTE_TTL, SESSION_IDLE_TTL } from '@commons/constants';
+import {
+  ERROR_MESSAGES,
+  LINK_TTL,
+  SESSION_ABSOLUTE_TTL,
+  SESSION_IDLE_TTL,
+} from '@commons/constants';
 import { EmailTokenStore, SessionStore } from '@commons/stores';
 import { SessionStrategy } from '@commons/strategies';
 import type { Env } from '@configs';
@@ -16,6 +22,7 @@ import { AuthService } from './auth.service.js';
   imports: [
     TypeOrmModule.forFeature([Session, EmailToken]),
     UsersModule,
+    ThrottlerModule.forRoot({ throttlers: [], errorMessage: ERROR_MESSAGES.TOO_MANY_REQUESTS }),
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: buildAuthenticationOptions,

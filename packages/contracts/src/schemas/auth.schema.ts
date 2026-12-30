@@ -4,25 +4,25 @@ import { emailSchema } from './user.schema.js';
 
 export const newPasswordSchema = z.string().min(12).max(128);
 
-export const registerSchema = z.object({
+export const registerRequestSchema = z.object({
   email: emailSchema,
 });
 
-export const forgotPasswordSchema = z.object({
+export const forgotPasswordRequestSchema = z.object({
   email: emailSchema,
 });
 
-export const setPasswordSchema = z.object({
+export const setPasswordRequestSchema = z.object({
   token: z.string().min(1),
   password: newPasswordSchema,
 });
 
-export const loginSchema = z.object({
+export const loginRequestSchema = z.object({
   email: emailSchema,
   password: z.string().min(1),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
+export type RegisterRequest = z.infer<typeof registerRequestSchema>;
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
+export type SetPasswordRequest = z.infer<typeof setPasswordRequestSchema>;
+export type LoginRequest = z.infer<typeof loginRequestSchema>;

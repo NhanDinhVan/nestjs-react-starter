@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 import { HttpStatus } from '@nestjs/common';
 import { type InMemoryMailTransport, MailTransport, type SentMail } from '@nestjs/mail';
@@ -34,7 +34,16 @@ export function getMe(app: TestApp, cookie: string): request.Test {
 }
 
 function post(app: TestApp, path: string, body: object, cookie = ''): request.Test {
-  return request(app.getHttpServer()).post(path).set('Cookie', cookie).send(body);
+  return request(app.getHttpServer())
+    .post(path)
+    .set('Cookie', cookie)
+    .set('X-Forwarded-For', createIpAddress())
+    .send(body);
+}
+
+/** Every request gets its own address, so only tests that set one reach the limits. */
+export function createIpAddress(): string {
+  return `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
 }
 
 export function createEmail(): string {

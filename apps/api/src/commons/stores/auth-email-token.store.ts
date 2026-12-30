@@ -6,7 +6,7 @@ import {
   type EmailTokenStore as EmailTokenStoreContract,
 } from '@nestjs/authentication';
 import { InjectRepository } from '@nestjs/typeorm';
-import { type DeepPartial, LessThanOrEqual, type Repository } from 'typeorm';
+import { type DeepPartial, LessThanOrEqual, MoreThan, type Repository } from 'typeorm';
 
 import { EmailToken } from '@database/entities/auth';
 
@@ -42,6 +42,15 @@ export class EmailTokenStore implements EmailTokenStoreContract {
     const row = await this.deleteAndReturnRow(id, purpose);
 
     return row && this.convertEmailTokenRowToEmailTokenRecord(row);
+  }
+
+  async listUserIdsWithValidToken(): Promise<string[]> {
+    const tokens = await this.emailTokenRepository.find({
+      select: { id: true, userId: true },
+      where: { expiresAt: MoreThan(new Date()) },
+    });
+
+    return tokens.map((token) => token.userId);
   }
 
   async deleteUserEmailTokens(userId: string, purpose: EmailTokenPurpose): Promise<void> {

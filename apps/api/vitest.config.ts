@@ -9,6 +9,8 @@ export default defineConfig({
     globalSetup: './test/helpers/global-setup.ts',
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
+      // Lets tests choose the address a request comes from.
+      TRUSTED_PROXY_COUNT: '1',
       WEB_URL: 'http://localhost:5173',
       SMTP_URL: 'smtp://localhost:1',
       MAIL_FROM: 'Source Base <no-reply@example.com>',

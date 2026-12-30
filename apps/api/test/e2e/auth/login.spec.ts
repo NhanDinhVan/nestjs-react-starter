@@ -68,7 +68,7 @@ describe('Log in and out', () => {
         { email, password: 'wrong password' },
         { email: createEmail(), password: PASSWORD },
         { email: pending, password: PASSWORD },
-      ].map((input) => postLogin(app, input)),
+      ].map((credentials) => postLogin(app, credentials)),
     );
 
     for (const answer of answers) {

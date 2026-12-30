@@ -34,11 +34,11 @@ src/
 
 Rules:
 
-1. Controllers declare routes, pass the input to a service and return its result. They contain no logic, not even conversion, and never access the database. The service returns data whose fields match the response.
+1. Controllers declare routes, pass the request data to a service and return its result. They contain no logic, not even conversion, and never access the database. The service returns data whose fields match the response.
 2. Services contain business logic and may use TypeORM's `Repository` directly.
 3. Extract a custom repository class only when a query is reused, or is long enough to hide the business logic.
 4. A module reads another module's data through the services that module exports, not by querying its tables.
-5. A module contains only its controller, module and service, plus `dtos/` and `interfaces/` when needed. Everything else, such as constants, enums, filters, guards, strategies and stores, lives in `commons/<kind>/`. Folders in `commons/` have no subfolders. Business modules get their own files there, named after the module (`auth.constant.ts`, `auth-session.store.ts`), and everything technical, such as the database, health checks and mail, shares the `app` file (`app.interface.ts`). A technical topic with many entries gets its own file, such as `error.constant.ts`. Commons may use the database but never a module; ESLint enforces this. Input and output shapes shared with the web app belong in `packages/contracts`, not in `dtos/`.
+5. A module contains only its controller, module and service, plus `dtos/` and `interfaces/` when needed. Everything else, such as constants, enums, filters, guards, strategies and stores, lives in `commons/<kind>/`. Folders in `commons/` have no subfolders. Business modules get their own files there, named after the module (`auth.constant.ts`, `auth-session.store.ts`), and everything technical, such as the database, health checks and mail, shares the `app` file (`app.interface.ts`). A technical topic with many entries gets its own file, such as `error.constant.ts`. Commons may use the database but never a module; ESLint enforces this. Request and response shapes shared with the web app belong in `packages/contracts`, not in `dtos/`.
 6. Imports use `./` for the same folder or below and an alias for the rest: `@commons/`, `@configs`, `@database/`, `@infrastructures/`, `@modules/`, and `@src/` for files directly in `src/`. Code in another package is imported by package name. ESLint rejects `../`.
 7. Entities live in `database/entities/<module>/`, one per file, where `<module>` is the module that owns them. Each new folder is added to `database.options.ts`. Entity files import each other directly, not through `index.ts`, to avoid circular imports.
 8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
@@ -55,6 +55,13 @@ Naming:
 - Entity classes are singular (`User`) and tables are plural (`users`).
 - Constants, enums and enum members are `UPPER_CASE`. ESLint enforces this for enums.
 - A function that turns one thing into another names both: `convertUserToUserResponse`. The same goes for `combine...To...`. A function that creates something from settings is `build...`: `buildDatabaseOptions`.
+- Zod schemas in `packages/contracts` are `camelCase` and end in `Schema`. The type has the same name in `PascalCase` without `Schema`:
+
+  | What it describes            | Schema               | Type           |
+  | ---------------------------- | -------------------- | -------------- |
+  | Data a client sends          | `loginRequestSchema` | `LoginRequest` |
+  | Data the API returns         | `userResponseSchema` | `UserResponse` |
+  | One field, used in the above | `emailSchema`        | Only if needed |
 
 Code style:
 
