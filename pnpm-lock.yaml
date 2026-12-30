@@ -24,6 +24,17 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/tsconfig: {}
+
+  packages/utils:
+    devDependencies:
+      '@base/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
 packages:
 
   '@turbo/darwin-64@2.11.18':
