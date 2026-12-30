@@ -9,11 +9,8 @@ import { createDatabaseOptions } from './database.options.js';
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        ...createDatabaseOptions(config.get('DATABASE_URL', { infer: true })),
-        // Picks up entities registered with TypeOrmModule.forFeature().
-        autoLoadEntities: true,
-      }),
+      useFactory: (config: ConfigService<Env, true>) =>
+        createDatabaseOptions(config.get('DATABASE_URL', { infer: true })),
     }),
   ],
 })

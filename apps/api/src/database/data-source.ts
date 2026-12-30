@@ -16,6 +16,5 @@ const { DATABASE_URL } = envSchema.parse(process.env);
 
 export default new DataSource({
   ...createDatabaseOptions(DATABASE_URL),
-  entities: [join(import.meta.dirname, '../modules/**/*.entity.js')],
   migrations: [join(import.meta.dirname, 'migrations/*.js')],
 });

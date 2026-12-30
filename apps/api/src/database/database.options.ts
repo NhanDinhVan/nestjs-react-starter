@@ -1,10 +1,13 @@
 import type { PostgresDataSourceOptions } from 'typeorm/driver/postgres/PostgresDataSourceOptions.js';
 
+import * as entities from './entities/index.js';
+
 /** Connection settings shared by the API, the migration CLI and the tests. */
 export function createDatabaseOptions(url: string) {
   return {
     type: 'postgres',
     url,
+    entities: Object.values(entities),
     connectTimeoutMS: 5_000,
     // Schema changes always go through migrations. Never enable this.
     synchronize: false,

@@ -22,8 +22,8 @@ Use feature modules.
 
 ```
 src/
-├── modules/<feature>/   # controller, service, entity, module, tests
-├── database/            # Connection settings and migrations
+├── modules/<feature>/   # controller, service, module, tests
+├── database/            # Connection settings, entities and migrations
 ├── config/              # Environment validation
 ├── common/              # Code shared by several modules (when needed)
 ├── app.module.ts
@@ -39,12 +39,20 @@ Rules:
 4. A module reads another module's data through the services that module exports, not by querying its tables.
 5. Code moves to `common/` only when at least two modules use it.
 6. Imports use `./` for the same folder or below, `@/` for anything else in `src/`, and the package name for code in another package. ESLint rejects `../`.
+7. Entities live in `database/entities/` and are exported from its `index.ts`. Code outside the folder imports them from there; entity files import each other directly to avoid circular imports.
+8. Each entity is registered with `TypeOrmModule.forFeature()` in exactly one module, which owns it. This is how rule 4 stays visible although entities share a folder.
+
+Naming:
+
+- A folder that holds many items of one kind is plural (`modules`, `entities`, `migrations`). A folder for a single concern is singular (`database`, `config`).
+- A module that manages a resource is plural (`users`). A module that provides a capability is singular (`auth`, `health`).
+- Entity classes are singular (`User`) and tables are plural (`users`).
 
 The same principle applies to the monorepo: code stays in its app until a second consumer needs it, both sides must agree on it, or it is repository-wide configuration. Database code therefore lives in `apps/api`, not in a shared package.
 
 ## Consequences
 
-- A feature can be understood and changed in one folder.
+- A feature's logic can be understood and changed in one folder. Its tables are the exception: they are kept together so the whole data model is visible in one place.
 - There is little boilerplate, and a complex module can adopt custom repositories or use cases on its own.
 - Services depend on TypeORM, so testing their queries needs a real database.
-- Rules 1 and 4 are not enforced by tooling yet and rely on code review.
+- Rules 1, 4 and 8 are not enforced by tooling yet and rely on code review.

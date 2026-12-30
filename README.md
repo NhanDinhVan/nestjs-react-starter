@@ -48,7 +48,7 @@ The API runs at http://localhost:3000/api/health.
 
 ### Changing the database schema
 
-1. Edit or add an entity in `apps/api/src/modules/<feature>/`.
+1. Edit an entity in `apps/api/src/database/entities/`, or add one and export it from `index.ts`.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
 3. Review the generated file in `apps/api/src/database/migrations/`. A renamed column can appear as a drop and an add, which loses data.
 4. Run `pnpm db:migrate` and commit the migration together with the entity.
