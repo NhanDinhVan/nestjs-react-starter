@@ -9,6 +9,7 @@
     "db:check": "nest build && pnpm typeorm migration:generate --check pending",
     "db:generate": "node scripts/generate-migration.ts",
     "db:migrate": "nest build && pnpm typeorm migration:run",
+    "db:recreate-test": "node scripts/recreate-test-database.ts",
     "db:revert": "nest build && pnpm typeorm migration:revert",
     "dev": "nest start --watch",
     "lint": "eslint .",

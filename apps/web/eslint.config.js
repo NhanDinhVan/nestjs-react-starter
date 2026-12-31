@@ -6,7 +6,7 @@ export default [
   reactHooks.configs.flat.recommended,
   { ignores: ['src/app/routeTree.gen.ts'] },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['{src,test}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',

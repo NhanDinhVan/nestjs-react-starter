@@ -7,24 +7,28 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test:e2e": "playwright test",
     "typecheck": "tsc",
     "lint": "eslint . && steiger ./src"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@base/contracts": "workspace:*",
+    "@hookform/resolvers": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@base/eslint-config": "workspace:*",
     "@base/tsconfig": "workspace:*",
     "@feature-sliced/steiger-plugin": "catalog:",
+    "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@types/react": "catalog:",

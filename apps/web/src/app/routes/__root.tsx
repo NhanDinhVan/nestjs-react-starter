@@ -1,17 +1,41 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 
+import { useCurrentUser } from '@entities/user';
+import { Button, CenteredPage } from '@shared/ui';
+
 export const Route = createRootRoute({
-  component: Outlet,
+  component: Root,
   notFoundComponent: NotFound,
 });
 
+/** Waits until it is known who is logged in, so the routes below can rely on it. */
+function Root() {
+  const { isPending, isLoadingError, isFetching, refetch } = useCurrentUser();
+
+  if (isPending) {
+    return <p className="p-6 text-muted-foreground">Loading…</p>;
+  }
+
+  if (isLoadingError) {
+    return (
+      <CenteredPage title="Something went wrong">
+        <p role="alert">Could not load your account.</p>
+        <Button disabled={isFetching} onClick={() => refetch()}>
+          Try again
+        </Button>
+      </CenteredPage>
+    );
+  }
+
+  return <Outlet />;
+}
+
 function NotFound() {
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-8">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
+    <CenteredPage title="Page not found">
       <Link to="/" className="underline">
         Go to the home page
       </Link>
-    </main>
+    </CenteredPage>
   );
 }

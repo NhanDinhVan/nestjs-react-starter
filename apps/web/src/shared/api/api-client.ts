@@ -1,16 +1,36 @@
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 
 import { errorResponseSchema } from '@base/contracts';
 import { ApiError } from './api-error';
 
-export async function fetchFromApi<T>(path: string, responseSchema: ZodType<T>): Promise<T> {
-  const response = await fetch(`/api${path}`);
+export const noContentSchema = z.void();
+
+export function fetchFromApi<T>(path: string, responseSchema: ZodType<T>): Promise<T> {
+  return requestApi(path, responseSchema);
+}
+
+export function postToApi<T>(path: string, responseSchema: ZodType<T>, body?: object): Promise<T> {
+  return requestApi(path, responseSchema, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+async function requestApi<T>(
+  path: string,
+  responseSchema: ZodType<T>,
+  options?: RequestInit,
+): Promise<T> {
+  const response = await fetch(`/api${path}`, options);
 
   if (!response.ok) {
     throw await convertResponseToApiError(response);
   }
 
-  return responseSchema.parse(await response.json());
+  const text = await response.text();
+
+  return responseSchema.parse(text ? JSON.parse(text) : undefined);
 }
 
 async function convertResponseToApiError(response: Response): Promise<ApiError> {

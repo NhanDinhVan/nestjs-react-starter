@@ -33,7 +33,8 @@ The web app runs at http://localhost:5173 and the API at http://localhost:3000/a
 | ------------------------- | -------------------------------------- |
 | `pnpm dev`                | Start all apps in watch mode           |
 | `pnpm build`              | Build all packages and apps            |
-| `pnpm test`               | Run all tests                          |
+| `pnpm test`               | Run the API tests                      |
+| `pnpm test:e2e`           | Test the built apps in a browser       |
 | `pnpm typecheck`          | Type-check apps, including tests       |
 | `pnpm lint`               | Run ESLint, and Steiger for the web    |
 | `pnpm format`             | Format the repository with Prettier    |
@@ -46,6 +47,14 @@ The web app runs at http://localhost:5173 and the API at http://localhost:3000/a
 | `pnpm db:check`           | Fail if a migration is missing         |
 
 `pnpm test` needs PostgreSQL. It recreates a separate `app_test` database on every run and never touches development data.
+
+`pnpm test:e2e` needs PostgreSQL and Mailpit. It has its own `app_e2e_test` database and ports 3900 and 5273, so `pnpm dev` can keep running. Download the browser once before the first run, and again after an update of Playwright:
+
+```bash
+pnpm --filter @base/web exec playwright install chromium
+```
+
+To watch the tests step by step, run `pnpm build`, then `pnpm --filter @base/web test:e2e --ui`.
 
 ### Changing the database schema
 
@@ -96,5 +105,5 @@ source-base-monorepo/
 | Monorepo     | pnpm workspaces · Turborepo                                               |
 | API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ · AWS S3                   |
 | Web          | React (Vite) · FSD · TanStack Router and Query · Tailwind CSS + shadcn/ui |
-| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest                             |
+| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest · Playwright                |
 | Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                         |

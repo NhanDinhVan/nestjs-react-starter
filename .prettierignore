@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 dist
 coverage
+test-results
 .turbo
 routeTree.gen.ts
 .tanstack

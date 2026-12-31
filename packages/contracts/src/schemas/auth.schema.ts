@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { emailSchema } from './user.schema.js';
 
-export const newPasswordSchema = z.string().min(12).max(128);
+export const newPasswordSchema = z
+  .string()
+  .min(12, 'Use at least 12 characters')
+  .max(128, 'Use at most 128 characters');
 
 export const registerRequestSchema = z.object({
   email: emailSchema,
@@ -19,7 +22,7 @@ export const setPasswordRequestSchema = z.object({
 
 export const loginRequestSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1),
+  password: z.string().min(1, 'Enter your password'),
 });
 
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;

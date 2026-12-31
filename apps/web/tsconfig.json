@@ -9,10 +9,12 @@
     "paths": {
       "@app/*": ["./src/app/*"],
       "@pages/*": ["./src/pages/*"],
+      "@features/*": ["./src/features/*"],
       "@entities/*": ["./src/entities/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@test/*": ["./test/*"]
     },
     "noEmit": true
   },
-  "include": ["src", "vite.config.ts", "steiger.config.ts"]
+  "include": ["src", "test", "vite.config.ts", "steiger.config.ts", "playwright.config.ts"]
 }

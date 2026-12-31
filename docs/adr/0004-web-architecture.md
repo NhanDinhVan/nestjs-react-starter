@@ -30,6 +30,7 @@ Use Feature-Sliced Design with TanStack Router.
 src/
 ├── app/        # Start-up, routes and global styles
 ├── pages/      # One folder per page
+├── features/   # Actions that several pages offer, such as asking for a link by email
 ├── entities/   # Business data that several pages need, such as the current User
 └── shared/     # API client and UI components without business meaning
 ```
@@ -38,13 +39,15 @@ Rules:
 
 1. A layer imports only from layers below it: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. Folders of the same layer do not import each other. Steiger enforces this.
 2. Start in the page. Move code to a lower layer when a second page needs it, and create a layer only then.
-3. Inside a page or entity, group files by purpose: `ui/`, `api/`, `model/`.
-4. Every page and entity, and every folder in `shared/`, has an `index.ts` that exports what others may use. This differs from the API, where a folder with subfolders has none: FSD needs one entrance for each folder.
-5. Imports use `./` for the same folder or below and an alias for the rest: `@app/`, `@pages/`, `@entities/`, `@shared/`. Files of one page reach each other in the same way: `@pages/home/api/current-user`. ESLint rejects `../`.
-6. Files in `app/routes/` only connect an address to a page. `routeTree.gen.ts` is generated: commit it, but never edit it.
+3. Inside a page, feature or entity, group files by purpose: `ui/`, `api/`, `model/`.
+4. Every page, feature and entity, and every folder in `shared/`, has an `index.ts` that exports what others may use. This differs from the API, where a folder with subfolders has none: FSD needs one entrance for each folder.
+5. Imports use `./` for the same folder or below and an alias for the rest: `@app/`, `@pages/`, `@features/`, `@entities/`, `@shared/`. Files of one page reach each other in the same way: `@pages/home/api/logout`. ESLint rejects `../`.
+6. Files in `app/routes/` connect an address to a page and decide who may see it: pages under `_authenticated/` need a User, pages under `_guest/` are for visitors who are not logged in. The root route waits until it is known who is logged in. This only chooses what to show; the API checks access to data. `routeTree.gen.ts` is generated: commit it, but never edit it.
 7. Data from the API is loaded with TanStack Query through `fetchFromApi`, which checks the answer against a schema from `packages/contracts`. Failed requests throw an `ApiError`; decide what to do from its `code`, not from its message.
 8. UI components come from shadcn/ui and are copied into `shared/ui/`, so they can be changed freely. Add only those in use.
-9. The browser reaches the web app and the API under one address. In development, Vite passes `/api` on to the API. Production needs the same arrangement, because the Session cookie belongs to one host.
+9. Forms use React Hook Form with the request schema from `packages/contracts`, so the web app and the API check input by the same rules and show the same messages.
+10. The browser reaches the web app and the API under one address. In development, Vite passes `/api` on to the API. Production needs the same arrangement, because the Session cookie belongs to one host.
+11. Complete flows are tested in a real browser with Playwright, in `test/e2e/<area>/`. The tests use the built apps, a real database and real emails, and find elements by the text or label a User sees. Cases that need no browser belong in the API tests.
 
 File names are `kebab-case` and components are `PascalCase`. The code style of [ADR-0001](0001-api-architecture.md) applies here too.
 
@@ -53,4 +56,4 @@ File names are `kebab-case` and components are `PascalCase`. The code style of [
 - The import rules are checked by tools, not by memory.
 - The code of one business area, such as authentication, is spread over several pages and lower layers.
 - Some decisions between `features` and `entities` will be a matter of taste. When in doubt, leave the code in the page.
-- There are no automated tests for the web app yet. They come with the first complete flow.
+- Browser tests are slower than API tests and need PostgreSQL and Mailpit, so they cover the main flows, not every case.

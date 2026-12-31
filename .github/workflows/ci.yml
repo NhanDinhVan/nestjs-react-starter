@@ -32,6 +32,11 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 15
+      mailpit:
+        image: axllent/mailpit:v1.35
+        ports:
+          - 1025:1025
+          - 8025:8025
     steps:
       - uses: actions/checkout@v7
 
@@ -65,3 +70,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Install the browser
+        run: pnpm --filter @base/web exec playwright install --with-deps chromium
+
+      - name: Test in the browser
+        run: pnpm test:e2e -- --forbid-only

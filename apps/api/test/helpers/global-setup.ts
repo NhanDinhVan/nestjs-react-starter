@@ -1,40 +1,24 @@
+import { execFileSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { Client } from 'pg';
 import { DataSource, type MigrationInterface } from 'typeorm';
 
 import { buildDatabaseOptions } from '@database/database.options.js';
 import { TEST_DATABASE_URL } from './test-database.js';
 
-const TEST_DATABASE_SUFFIX = '_test';
-const MAINTENANCE_DATABASE = 'postgres';
 const MIGRATIONS_DIRECTORY = join(import.meta.dirname, '../../src/database/migrations');
 
 export default async function setup(): Promise<void> {
-  await recreateDatabase(TEST_DATABASE_URL);
+  recreateDatabase(TEST_DATABASE_URL);
   await runMigrations(TEST_DATABASE_URL);
 }
 
-async function recreateDatabase(databaseUrl: string): Promise<void> {
-  const url = new URL(databaseUrl);
-  const database = url.pathname.slice(1);
-
-  if (!database.endsWith(TEST_DATABASE_SUFFIX)) {
-    throw new Error(
-      `Refusing to reset "${database}": the test database name must end with ${TEST_DATABASE_SUFFIX}`,
-    );
-  }
-
-  url.pathname = MAINTENANCE_DATABASE;
-
-  const client = new Client({ connectionString: url.href });
-  const name = client.escapeIdentifier(database);
-
-  await client.connect();
-  await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
-  await client.query(`CREATE DATABASE ${name}`);
-  await client.end();
+function recreateDatabase(databaseUrl: string): void {
+  execFileSync('node', ['scripts/recreate-test-database.ts'], {
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+    stdio: 'inherit',
+  });
 }
 
 async function runMigrations(databaseUrl: string): Promise<void> {

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address').max(254, 'Use at most 254 characters'));
 
 export const userResponseSchema = z.object({
   id: z.uuid(),
