@@ -23,9 +23,9 @@ Use feature modules.
 ```
 src/
 ├── modules/<feature>/   # controller, service, module
-├── infrastructures/     # Technical services shared by modules: mail, later queue, cache, storage
+├── infrastructures/     # Technical services shared by modules: mail, redis, later storage
 ├── database/            # Connection settings, entities and migrations
-├── configs/             # Environment validation
+├── configs/             # Environment variables, checked at start-up
 ├── commons/             # Code that supports the modules, by kind: constants, enums, interfaces, filters...
 ├── app.module.ts
 ├── app.setup.ts         # Settings shared by the server and e2e tests
@@ -45,8 +45,9 @@ Rules:
 9. Test through the HTTP API, in `test/e2e/`, with shared helpers in `test/helpers/`. Write a unit test only for complex logic, and put it next to the file it tests. Test files end in `.spec.ts`. Tests also have the `@test/` alias; ESLint rejects `@test/` in production code.
 10. A folder that contains only files has an `index.ts`, and code outside imports from the folder: `@database/entities/users`, `@commons/constants`. A folder with subfolders has none. Modules never have one; import their files directly, as in `@modules/users/users.service.js`.
 11. `modules/` holds business features and `infrastructures/` holds technical services. Modules use infrastructures, never the other way round; ESLint enforces this. An infrastructure service receives plain data, such as the link to put in an email.
-12. Infrastructure folders are named after what they do (`storage`), not after a vendor (`s3`). Email texts live together in `infrastructures/mail/`.
+12. Infrastructure folders are named after what they do (`storage`), not after a vendor (`s3`). `redis` is an exception, explained in [ADR-0005](0005-redis.md). Email texts live together in `infrastructures/mail/`.
 13. Outside `commons/`, a shared folder that holds files of several modules has one subfolder per module, with the same name as in `modules/`: `database/entities/auth/`, `infrastructures/mail/mails/auth/`, `test/e2e/auth/`.
+14. Settings from the environment are read once, in `configs/env.ts`, which stops the API if one is missing or invalid. Use them as `configs.REDIS_URL`; do not read `process.env` anywhere else in `src/`.
 
 Naming:
 

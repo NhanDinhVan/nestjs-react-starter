@@ -20,6 +20,21 @@ services:
       timeout: 3s
       retries: 15
 
+  # Keeps the rate limit counters and the queue of emails.
+  redis:
+    image: redis:8-alpine
+    # Writes changes to disk, so queued emails survive a restart.
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
   # Catches every email the API sends. Nothing reaches a real inbox.
   mailpit:
     image: axllent/mailpit:v1.35
@@ -29,3 +44,4 @@ services:
 
 volumes:
   postgres-data:
+  redis-data:

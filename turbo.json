@@ -14,6 +14,7 @@
         "PORT",
         "TRUSTED_PROXY_COUNT",
         "DATABASE_URL",
+        "REDIS_URL",
         "WEB_URL",
         "SMTP_URL",
         "MAIL_FROM"
@@ -24,7 +25,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "env": ["TEST_DATABASE_URL"]
+      "env": ["TEST_DATABASE_URL", "TEST_REDIS_URL"]
     },
     "test:e2e": {
       "dependsOn": ["build", "@base/api#build"],

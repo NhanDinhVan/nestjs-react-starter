@@ -4,16 +4,15 @@ A monorepo template that serves as the **shared foundation for my personal proje
 
 ## Status
 
-Work in progress. The architecture, layout and tech stack below describe the target state; this table tracks what actually exists.
+Work in progress. Everything described below exists; this table shows what is still to come.
 
-| Phase | Scope                                            | Status      |
-| ----- | ------------------------------------------------ | ----------- |
-| 0     | Monorepo foundation, tooling, CI                 | In progress |
-| 1     | NestJS core, TypeORM, Docker Compose             | In progress |
-| 2     | First domain, auth, Redis/BullMQ/S3, API testing | Planned     |
-| 3     | Web skeleton (Feature-Sliced Design)             | In progress |
-| 4     | End-to-end feature                               | Planned     |
-| 5     | Template polish, deployment docs                 | Planned     |
+| Phase | Scope                                    | Status  |
+| ----- | ---------------------------------------- | ------- |
+| 0     | Monorepo foundation, tooling, CI         | Done    |
+| 1     | NestJS core, TypeORM, Docker Compose     | Done    |
+| 2     | Auth, emails, Redis, queues, API testing | Done    |
+| 3     | Web app, auth pages, browser testing     | Done    |
+| 4     | Docker images, deployment, backups       | Planned |
 
 ## Getting started
 
@@ -39,16 +38,16 @@ The web app runs at http://localhost:5173 and the API at http://localhost:3000/a
 | `pnpm lint`               | Run ESLint, and Steiger for the web    |
 | `pnpm format`             | Format the repository with Prettier    |
 | `pnpm format:check`       | Check formatting without writing       |
-| `pnpm infra:up`           | Start PostgreSQL and Mailpit           |
-| `pnpm infra:down`         | Stop both and keep the database        |
+| `pnpm infra:up`           | Start PostgreSQL, Redis and Mailpit    |
+| `pnpm infra:down`         | Stop them and keep the data            |
 | `pnpm db:generate <name>` | Create a migration from entity changes |
 | `pnpm db:migrate`         | Apply pending migrations               |
 | `pnpm db:revert`          | Undo the last migration                |
 | `pnpm db:check`           | Fail if a migration is missing         |
 
-`pnpm test` needs PostgreSQL. It recreates a separate `app_test` database on every run and never touches development data.
+`pnpm test` needs PostgreSQL and Redis. On every run it recreates a separate `app_test` database and clears Redis database 1. It never touches development data.
 
-`pnpm test:e2e` needs PostgreSQL and Mailpit. It has its own `app_e2e_test` database and ports 3900 and 5273, so `pnpm dev` can keep running. Download the browser once before the first run, and again after an update of Playwright:
+`pnpm test:e2e` needs PostgreSQL, Redis and Mailpit. It has its own `app_e2e_test` database, Redis database 2 and ports 3900 and 5273, so `pnpm dev` can keep running. Download the browser once before the first run, and again after an update of Playwright:
 
 ```bash
 pnpm --filter @base/web exec playwright install chromium
@@ -76,8 +75,7 @@ apps/web  (React SPA · FSD)
     ▼
 apps/api  (NestJS · modular)
     ├── PostgreSQL   (TypeORM)
-    ├── Redis        (cache · BullMQ queues)
-    └── AWS S3       (file storage)
+    └── Redis        (rate limits · BullMQ queues)
 
 packages/*  — shared libraries & configs used by both apps
 ```
@@ -92,10 +90,9 @@ source-base-monorepo/
 ├── packages/
 │   ├── contracts/        # Zod schemas shared between API & Web
 │   ├── eslint-config/    # Shared ESLint config
-│   ├── tsconfig/         # Shared TypeScript configs
-│   └── utils/            # Common helpers
+│   └── tsconfig/         # Shared TypeScript configs
 ├── infra/                # docker-compose for local services
-└── docs/                 # Roadmap, ADRs, learning notes
+└── docs/                 # Decisions (ADRs) and specs
 ```
 
 ## Tech Stack
@@ -103,7 +100,7 @@ source-base-monorepo/
 | Area         | Technologies                                                              |
 | ------------ | ------------------------------------------------------------------------- |
 | Monorepo     | pnpm workspaces · Turborepo                                               |
-| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ · AWS S3                   |
+| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ                            |
 | Web          | React (Vite) · FSD · TanStack Router and Query · Tailwind CSS + shadcn/ui |
 | Shared       | TypeScript · Zod · ESLint + Prettier · Vitest · Playwright                |
-| Quality & CI | Husky · lint-staged · commitlint · GitHub Actions                         |
+| Quality & CI | GitHub Actions                                                            |

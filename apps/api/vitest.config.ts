@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-import { TEST_DATABASE_URL } from './test/helpers/test-database.js';
+import { TEST_DATABASE_URL, TEST_REDIS_URL } from './test/helpers/test-services.js';
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -9,6 +9,7 @@ export default defineConfig({
     globalSetup: './test/helpers/global-setup.ts',
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
+      REDIS_URL: TEST_REDIS_URL,
       // Lets tests choose the address a request comes from.
       TRUSTED_PROXY_COUNT: '1',
       WEB_URL: 'http://localhost:5173',

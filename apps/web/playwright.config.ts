@@ -16,7 +16,7 @@ export default defineConfig({
   // The built apps, on their own ports and database, so "pnpm dev" can keep running.
   webServer: [
     {
-      command: 'pnpm db:recreate-test && pnpm typeorm migration:run && pnpm start',
+      command: 'pnpm db:reset-test && pnpm typeorm migration:run && pnpm start',
       cwd: '../api',
       url: `${API_URL}/api/health`,
       env: {
@@ -25,6 +25,7 @@ export default defineConfig({
         // Lets every test have its own address, so tests do not share a rate limit.
         TRUSTED_PROXY_COUNT: '1',
         DATABASE_URL: 'postgresql://app:app@localhost:5432/app_e2e_test',
+        REDIS_URL: 'redis://localhost:6379/2',
         WEB_URL,
         SMTP_URL,
         MAIL_FROM: 'Source Base <no-reply@example.com>',

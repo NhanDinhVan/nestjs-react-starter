@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 
 import { buildDatabaseOptions } from '@database/database.options.js';
 import { User } from '@database/entities/users';
-import { TEST_DATABASE_URL } from './test-database.js';
+import { TEST_DATABASE_URL } from './test-services.js';
 
 export const UNUSED_STORAGE = {
   registerSource: () => undefined,

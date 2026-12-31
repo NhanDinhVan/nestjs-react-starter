@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
   FileTemplateEngine,
   MailModule as NestMailModule,
@@ -9,22 +9,34 @@ import {
   SmtpTransport,
 } from '@nestjs/mail';
 
-import type { Env } from '@configs';
+import { MAIL_RETRY } from '@commons/constants';
+import { QUEUE_NAME } from '@commons/enums';
+import { configs } from '@configs';
+import { RedisModule } from '@infrastructures/redis/redis.module.js';
+import { MailProcessor } from './mail.processor.js';
+import { MailService } from './mail.service.js';
 
 @Module({
   imports: [
-    NestMailModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: buildMailOptions,
+    RedisModule,
+    BullModule.registerQueue({
+      name: QUEUE_NAME.MAIL,
+      defaultJobOptions: {
+        ...MAIL_RETRY,
+        // Jobs contain links that let their holder choose a password, so none are kept.
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
     }),
+    NestMailModule.forRoot(buildMailOptions()),
   ],
+  providers: [MailService, MailProcessor],
+  exports: [MailService],
 })
 export class MailModule {}
 
-function buildMailOptions(config: ConfigService<Env, true>): MailModuleOptions {
-  const transport = new SmtpTransport({
-    url: config.get('SMTP_URL', { infer: true }),
-  });
+function buildMailOptions(): MailModuleOptions {
+  const transport = new SmtpTransport({ url: configs.SMTP_URL });
 
   const templates = new FileTemplateEngine({
     dir: join(import.meta.dirname, 'templates'),
@@ -34,6 +46,6 @@ function buildMailOptions(config: ConfigService<Env, true>): MailModuleOptions {
   return {
     transport,
     templates,
-    from: config.get('MAIL_FROM', { infer: true }),
+    from: configs.MAIL_FROM,
   };
 }

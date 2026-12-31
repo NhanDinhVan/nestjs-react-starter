@@ -1,15 +1,19 @@
+import { Redis } from 'ioredis';
 import { Client } from 'pg';
 
 const TEST_DATABASE_SUFFIX = '_test';
 const MAINTENANCE_DATABASE = 'postgres';
 
-const { DATABASE_URL } = process.env;
+const DEVELOPMENT_REDIS_DATABASE = 0;
 
-if (!DATABASE_URL) {
-  throw new Error('DATABASE_URL is missing');
+const { DATABASE_URL, REDIS_URL } = process.env;
+
+if (!DATABASE_URL || !REDIS_URL) {
+  throw new Error('DATABASE_URL or REDIS_URL is missing');
 }
 
 await recreateDatabase(DATABASE_URL);
+await clearRedis(REDIS_URL);
 
 async function recreateDatabase(databaseUrl: string): Promise<void> {
   const url = new URL(databaseUrl);
@@ -30,4 +34,16 @@ async function recreateDatabase(databaseUrl: string): Promise<void> {
   await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
   await client.query(`CREATE DATABASE ${name}`);
   await client.end();
+}
+
+async function clearRedis(redisUrl: string): Promise<void> {
+  const redis = new Redis(redisUrl, { lazyConnect: true });
+
+  if (redis.options.db === DEVELOPMENT_REDIS_DATABASE) {
+    throw new Error(`Refusing to clear Redis database ${DEVELOPMENT_REDIS_DATABASE}`);
+  }
+
+  await redis.connect();
+  await redis.flushdb();
+  await redis.quit();
 }

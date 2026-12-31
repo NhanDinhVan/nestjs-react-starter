@@ -32,6 +32,15 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 15
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
       mailpit:
         image: axllent/mailpit:v1.35
         ports:
@@ -61,9 +70,7 @@ jobs:
         run: pnpm typecheck
 
       - name: Check that migrations match the entities
-        run: pnpm db:migrate && pnpm db:check
-        env:
-          DATABASE_URL: postgresql://app:app@localhost:5432/app_dev
+        run: cp apps/api/.env.example apps/api/.env && pnpm db:migrate && pnpm db:check
 
       - name: Test
         run: pnpm test

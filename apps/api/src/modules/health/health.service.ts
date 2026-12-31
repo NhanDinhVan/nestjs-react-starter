@@ -3,26 +3,35 @@ import { DataSource } from 'typeorm';
 
 import { ERROR_MESSAGES } from '@commons/constants';
 import type { HealthResponse } from '@commons/interfaces';
+import { RedisClient } from '@infrastructures/redis/redis.client.js';
 
 @Injectable()
 export class HealthService {
   private readonly logger = new Logger(HealthService.name);
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly redisClient: RedisClient,
+  ) {}
 
   getLiveness(): HealthResponse {
     return { status: 'ok' };
   }
 
   async getReadiness(): Promise<HealthResponse> {
-    try {
-      await this.dataSource.query('SELECT 1');
-    } catch (error) {
-      this.logger.error(ERROR_MESSAGES.DATABASE_UNREACHABLE, error);
-
-      throw new ServiceUnavailableException(ERROR_MESSAGES.DATABASE_UNREACHABLE);
-    }
+    await this.check(() => this.dataSource.query('SELECT 1'), ERROR_MESSAGES.DATABASE_UNREACHABLE);
+    await this.check(() => this.redisClient.ping(), ERROR_MESSAGES.REDIS_UNREACHABLE);
 
     return { status: 'ok' };
+  }
+
+  private async check(request: () => Promise<unknown>, errorMessage: string): Promise<void> {
+    try {
+      await request();
+    } catch (error) {
+      this.logger.error(errorMessage, error);
+
+      throw new ServiceUnavailableException(errorMessage);
+    }
   }
 }

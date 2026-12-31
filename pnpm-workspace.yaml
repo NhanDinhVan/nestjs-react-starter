@@ -2,6 +2,10 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
+allowBuilds:
+  # Optional native code that makes BullMQ slightly faster. It works without.
+  msgpackr-extract: false
+
 # Single source of truth for dependency versions; packages reference "catalog:".
 catalog:
   '@base-ui/react': ^1.10.0
@@ -9,9 +13,9 @@ catalog:
   '@feature-sliced/steiger-plugin': ^0.10.0
   '@hookform/resolvers': ^7.1.1
   '@nestjs/authentication': ^1.1.0
+  '@nestjs/bullmq': ^12.1.0
   '@nestjs/cli': ^12.1.0
   '@nestjs/common': ^12.8.0
-  '@nestjs/config': ^12.1.2
   '@nestjs/core': ^12.8.0
   '@nestjs/mail': ^1.0.1
   '@nestjs/platform-express': ^12.8.0
@@ -29,12 +33,14 @@ catalog:
   '@types/react-dom': ^19.3.0
   '@types/supertest': ^7.2.1
   '@vitejs/plugin-react': ^6.4.0
+  bullmq: ^6.9.0
   class-variance-authority: ^0.7.1
   cn: ^0.5.2
   eslint: ^10.17.0
   eslint-config-prettier: ^10.2.0
   eslint-plugin-react-hooks: ^7.1.1
   helmet: ^9.0.0
+  ioredis: ^6.2.0
   pg: ^8.23.1
   prettier: ^3.10.3
   react: ^19.3.1

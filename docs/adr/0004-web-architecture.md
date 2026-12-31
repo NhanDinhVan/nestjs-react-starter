@@ -56,4 +56,4 @@ File names are `kebab-case` and components are `PascalCase`. The code style of [
 - The import rules are checked by tools, not by memory.
 - The code of one business area, such as authentication, is spread over several pages and lower layers.
 - Some decisions between `features` and `entities` will be a matter of taste. When in doubt, leave the code in the page.
-- Browser tests are slower than API tests and need PostgreSQL and Mailpit, so they cover the main flows, not every case.
+- Browser tests are slower than API tests and need PostgreSQL, Redis and Mailpit, so they cover the main flows, not every case.

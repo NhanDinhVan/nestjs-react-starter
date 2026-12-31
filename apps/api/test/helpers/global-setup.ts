@@ -5,18 +5,18 @@ import { join } from 'node:path';
 import { DataSource, type MigrationInterface } from 'typeorm';
 
 import { buildDatabaseOptions } from '@database/database.options.js';
-import { TEST_DATABASE_URL } from './test-database.js';
+import { TEST_DATABASE_URL, TEST_REDIS_URL } from './test-services.js';
 
 const MIGRATIONS_DIRECTORY = join(import.meta.dirname, '../../src/database/migrations');
 
 export default async function setup(): Promise<void> {
-  recreateDatabase(TEST_DATABASE_URL);
+  resetTestData();
   await runMigrations(TEST_DATABASE_URL);
 }
 
-function recreateDatabase(databaseUrl: string): void {
-  execFileSync('node', ['scripts/recreate-test-database.ts'], {
-    env: { ...process.env, DATABASE_URL: databaseUrl },
+function resetTestData(): void {
+  execFileSync('node', ['scripts/reset-test-data.ts'], {
+    env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL, REDIS_URL: TEST_REDIS_URL },
     stdio: 'inherit',
   });
 }

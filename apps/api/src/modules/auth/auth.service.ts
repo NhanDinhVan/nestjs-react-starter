@@ -10,7 +10,7 @@ import {
   PasswordResetService,
   SignInService,
 } from '@nestjs/authentication';
-import { type Mailable, Mailer } from '@nestjs/mail';
+import type { Mailable } from '@nestjs/mail';
 
 import {
   ERROR_CODE,
@@ -25,6 +25,7 @@ import { LINK_REQUEST_SOURCE } from '@commons/enums';
 import type { LinkMailData } from '@commons/interfaces';
 import { EmailTokenStore } from '@commons/stores';
 import type { User } from '@database/entities/users';
+import { MailService } from '@infrastructures/mail/mail.service.js';
 import {
   AlreadyRegisteredMail,
   FinishRegistrationMail,
@@ -47,7 +48,7 @@ export class AuthService implements PasswordResetHandler {
     private readonly passwordHasher: PasswordHasher,
     private readonly usersService: UsersService,
     private readonly emailTokenStore: EmailTokenStore,
-    private readonly mailer: Mailer,
+    private readonly mailService: MailService,
     registry: AuthenticationRegistry,
   ) {
     registry.registerHandler('passwordReset', this);
@@ -104,7 +105,7 @@ export class AuthService implements PasswordResetHandler {
     const user = await this.usersService.findUserWithPasswordHash(email);
     const hasPassword = Boolean(user?.passwordHash);
 
-    await this.mailer.send(this.selectLinkMail(hasPassword), { to: email, data: { url } });
+    await this.mailService.send(this.selectLinkMail(hasPassword), { to: email, data: { url } });
   }
 
   async updatePassword(userId: string, passwordHash: string): Promise<void> {

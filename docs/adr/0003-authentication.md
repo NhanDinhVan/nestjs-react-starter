@@ -32,11 +32,11 @@ Use Sessions, kept in PostgreSQL, through `@nestjs/authentication`.
 - Every route requires a logged-in User unless it is marked `@Public()`. Forgetting the mark makes a route too strict, not too open.
 - Registering starts with the email address. The password is chosen after opening the link, so nobody can prepare a password for someone else's address.
 - Answers are the same for known and unknown addresses.
-- Login attempts and emails are limited with `@nestjs/throttler`. The numbers are in `auth.constant.ts`, and the counters are kept in memory.
+- Login attempts and emails are limited with `@nestjs/throttler`. The numbers are in `auth.constant.ts`, and the counters are kept in Redis ([ADR-0005](0005-redis.md)).
 
 ## Consequences
 
-- No Redis is needed. The counters start again when the API restarts, and each API server counts on its own. Move them to shared storage before running several servers.
+- Sessions work with several API servers, because all of them read the same database.
 - `TRUSTED_PROXY_COUNT` must match the deployment. Too low, and all visitors share one limit. Too high, and visitors can fake their IP address and avoid the limits.
 - A mobile app that cannot use cookies will need another way to send its Session.
 

@@ -3,9 +3,11 @@ import type { Test } from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ERROR_CODE } from '@base/contracts';
+import { RedisClient } from '@infrastructures/redis/redis.client.js';
 import {
   createEmail,
   createIpAddress,
+  getMe,
   getInbox,
   PASSWORD,
   postForgotPassword,
@@ -74,6 +76,46 @@ describe('Limits', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 15 * MINUTE });
 
     await sendFrom(ip, postLogin(app, { email, password: PASSWORD })).expect(HttpStatus.OK);
+  });
+
+  it('remembers the attempts when the API restarts', async () => {
+    const [ip, email] = [createIpAddress(), createEmail()];
+
+    await failLogins(ip, email, 5);
+
+    const restartedApp = await createTestApp();
+    const login = postLogin(restartedApp, { email, password: PASSWORD });
+
+    await sendFrom(ip, login).expect(HttpStatus.TOO_MANY_REQUESTS);
+    await restartedApp.close();
+  });
+
+  it('lets only 5 of 20 simultaneous logins through', async () => {
+    const [ip, email] = [createIpAddress(), createEmail()];
+    const logins = Array.from({ length: 20 }, () =>
+      sendFrom(ip, postLogin(app, { email, password: 'wrong password' })),
+    );
+
+    const responses = await Promise.all(logins);
+    const checked = responses.filter(({ status }) => status === HttpStatus.UNAUTHORIZED);
+    const refused = responses.filter(({ status }) => status === HttpStatus.TOO_MANY_REQUESTS);
+
+    expect([checked.length, refused.length]).toEqual([5, 15]);
+  });
+
+  it('refuses logins but keeps Sessions working while Redis is down', async () => {
+    const email = createEmail();
+    const cookie = await registerUser(app, email);
+
+    app.useLogger(false);
+    const evaluate = vi
+      .spyOn(app.get(RedisClient, { strict: false }), 'eval')
+      .mockRejectedValue(new Error('connect ECONNREFUSED'));
+
+    await postLogin(app, { email, password: PASSWORD }).expect(HttpStatus.SERVICE_UNAVAILABLE);
+    await getMe(app, cookie).expect(HttpStatus.OK);
+
+    evaluate.mockRestore();
   });
 
   it('counts different spellings of one address together', async () => {

@@ -7,6 +7,7 @@ export const ERROR_MESSAGES = {
   INVALID_LINK: 'The link is invalid or has expired',
   TOO_MANY_REQUESTS: 'Too many attempts, try again later',
   DATABASE_UNREACHABLE: 'Database is not reachable',
+  REDIS_UNREACHABLE: 'Redis is not reachable',
 } as const;
 
 export const ERROR_CODE_BY_STATUS: Partial<Record<number, ERROR_CODE>> = {
