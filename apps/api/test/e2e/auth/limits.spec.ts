@@ -133,6 +133,9 @@ describe('Limits', () => {
     const email = createEmail();
 
     await postRegister(app, { email }).expect(HttpStatus.ACCEPTED);
+    // The API answers before it saves the User, and sends nothing to an unknown address.
+    await waitForMail(app, email);
+
     await postForgotPassword(app, { email }).expect(HttpStatus.ACCEPTED);
     await postRegister(app, { email }).expect(HttpStatus.ACCEPTED);
 
