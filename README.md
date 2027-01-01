@@ -34,6 +34,7 @@ A TypeScript monorepo to start a web application from: a NestJS API, a React app
 | **Tests**              | The API against a real database, and the main flows in a real browser with Playwright.                                               |
 | **Deployment**         | Docker images, HTTPS with Caddy, and scripts to deploy, back up and restore on one server.                                           |
 | **Architecture rules** | Checked by ESLint and Steiger, not only written in a document.                                                                       |
+| **AI agents**          | `AGENTS.md` and three skills teach coding agents the structure and style, with examples from this code.                              |
 
 **Not included:** login with Google or others, roles and permissions, server-side rendering, file uploads and translations. Add them when your project needs them.
 
@@ -89,13 +90,13 @@ Open http://localhost:5173 and create an account. No email leaves your machine: 
 
 ## Documentation
 
-| Read this                                      | To learn                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| [Development](docs/development.md)             | Commands, tests, adding a feature and changing the database |
-| [Deployment](docs/deployment.md)               | Setting up a server, updating, backups and recovery         |
-| [Decisions](docs/adr)                          | Why it is built this way, and what was rejected             |
-| [Authentication spec](docs/specs/0001-auth.md) | How accounts behave, including the accepted weaknesses      |
-| [Glossary](GLOSSARY.md)                        | What words such as User and Session mean in the code        |
+| Read this                                      | To learn                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Development](docs/development.md)             | Commands, tests, adding a feature, changing the database and working with AI agents |
+| [Deployment](docs/deployment.md)               | Setting up a server, updating, backups and recovery                                 |
+| [Decisions](docs/adr)                          | Why it is built this way, and what was rejected                                     |
+| [Authentication spec](docs/specs/0001-auth.md) | How accounts behave, including the accepted weaknesses                              |
+| [Glossary](GLOSSARY.md)                        | What words such as User and Session mean in the code                                |
 
 ## Contributing
 

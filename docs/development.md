@@ -50,10 +50,22 @@ The rules for naming and structure are in [ADR-0001](adr/0001-api-architecture.m
 
 1. Edit an entity in `apps/api/src/database/entities/<module>/`, or add one and export it from the `index.ts` next to it. Add a new `<module>` folder to `database.options.ts` too.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
-3. Review the generated file in `apps/api/src/database/migrations/` and simplify its SQL where that makes it easier to read. A renamed column can appear as a drop and an add, which loses data.
+3. Rewrite the generated file in `apps/api/src/database/migrations/` as one readable block of SQL, with `NULL` or `NOT NULL` on every column. A renamed column, or one with a new type, is generated as a drop and an add, which loses data: write `RENAME COLUMN` or `ALTER COLUMN ... TYPE` instead.
 4. Run `pnpm db:migrate`, then `pnpm db:check` to confirm that the result matches the entities. CI runs both.
 5. Commit the migration together with the entity. Never edit it after it has run anywhere else; add a new one instead.
 
 ## Adding a setting
 
 Add the variable to the schema in `apps/api/src/configs/env.ts` and to `apps/api/.env.example`, then use it as `configs.MY_SETTING`. The API refuses to start when a setting is missing or invalid. For a server, also pass it to the API in `infra/production/docker-compose.yml`.
+
+## Working with AI agents
+
+The repository tells coding agents how to work on it:
+
+- `AGENTS.md` holds the rules that matter most, and is read at the start. `CLAUDE.md` only points to it.
+- `.agents/skills/` holds detailed instructions with examples for the API, the web app and the database. An agent loads one when the work touches that area.
+- `.claude/skills/` links to the same files, because Claude Code looks there.
+
+On Windows, Git needs Developer Mode and `git config --global core.symlinks true` before you clone, or the links arrive as plain text files. Codex, Cursor and GitHub Copilot do not need them.
+
+The skills repeat the rules of the ADRs on purpose: an ADR explains why, a skill shows how. When you change a rule, change both.

@@ -26,6 +26,11 @@ const noModules = {
   message: 'Commons must not know about modules.',
 };
 
+const noDatabaseAccess = {
+  regex: '^(typeorm|@nestjs/typeorm)(/|$)',
+  message: 'Controllers must not access the database. Call a service.',
+};
+
 const restrictImports = (...patterns) => ({
   'no-restricted-imports': [
     'error',
@@ -43,6 +48,36 @@ export default [
     files: ['src/**/*.ts'],
     ignores: ['src/**/*.spec.ts'],
     rules: restrictImports(noTestHelpers),
+  },
+  {
+    files: ['src/modules/**/*.controller.ts'],
+    rules: restrictImports(noTestHelpers, noDatabaseAccess),
+  },
+  {
+    files: ['src/modules/**/index.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message: 'Modules have no index.ts: import their files directly.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/configs/env.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'process',
+          property: 'env',
+          message: 'Add the setting to configs/env.ts and read it from "@configs".',
+        },
+      ],
+    },
   },
   {
     files: ['src/commons/**/*.ts'],

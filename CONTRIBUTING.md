@@ -25,6 +25,7 @@ pnpm test:e2e
 - Follow the structure and naming in [ADR-0001](docs/adr/0001-api-architecture.md) for the API and [ADR-0004](docs/adr/0004-web-architecture.md) for the web app. The linters check most of it.
 - Cover a change in behaviour with a test. Prefer an API test; use a browser test for main flows only.
 - Write a new ADR in `docs/adr/` when you choose between real alternatives, such as a new library or structure.
+- When you change a rule, change it in the ADR and in the matching skill in `.agents/skills/`, which coding agents follow.
 - Write code, comments and documentation in plain English.
 - Keep a pull request to one topic. Start commit messages with `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:` or `chore:`.
 
