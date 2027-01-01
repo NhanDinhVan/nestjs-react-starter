@@ -14,6 +14,7 @@ const envSchema = z.object({
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   WEB_URL: z.url({ protocol: /^https?$/ }),
   SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+  SMTP_START_TLS: z.enum(['required', 'never']).optional(),
   MAIL_FROM: z.string().regex(MAIL_FROM_PATTERN),
 });
 

@@ -1,0 +1,116 @@
+# Runs the built apps on a server. Every environment uses this file with its own settings;
+# start or update them with infra/deploy.sh.
+name: source-base-deploy
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+x-api: &api
+  image: source-base-api:${IMAGE_TAG:?}
+  build:
+    context: ..
+    target: api
+  environment:
+    # Caddy is the only proxy in front of the API.
+    TRUSTED_PROXY_COUNT: 1
+    DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?}@postgres:5432/app
+    REDIS_URL: redis://redis:6379/0
+    WEB_URL: https://${DOMAIN:?}
+    SMTP_URL: ${SMTP_URL:?}
+    SMTP_START_TLS: ${SMTP_START_TLS:-required}
+    MAIL_FROM: ${MAIL_FROM:?}
+
+services:
+  # The only service that can be reached from the internet.
+  web:
+    <<: *service
+    image: source-base-web:${IMAGE_TAG:?}
+    build:
+      context: ..
+      target: web
+    environment:
+      SITE_ADDRESS: ${DOMAIN:?}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp' # HTTP/3
+    volumes:
+      # Keeps the HTTPS certificate.
+      - caddy-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    <<: [*service, *api]
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://localhost:3000/api/health/ready']
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Runs once and stops. If it fails, the new version of the API does not start.
+  migrate:
+    <<: *api
+    command:
+      ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    <<: *service
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: app
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    <<: *service
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Catches emails in a test environment. Its inbox contains links that set passwords, so it is only
+  # reachable from the server itself.
+  mailpit:
+    <<: *service
+    image: axllent/mailpit:v1.35
+    profiles: [mailpit]
+    ports:
+      - '127.0.0.1:8025:8025'
+
+networks:
+  default:
+    # Without it, all visitors with an IPv6 address share one address and one rate limit.
+    enable_ipv6: true
+
+volumes:
+  caddy-data:
+  postgres-data:
+  redis-data:

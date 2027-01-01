@@ -36,7 +36,10 @@ import { MailService } from './mail.service.js';
 export class MailModule {}
 
 function buildMailOptions(): MailModuleOptions {
-  const transport = new SmtpTransport({ url: configs.SMTP_URL });
+  const transport = new SmtpTransport({
+    url: configs.SMTP_URL,
+    startTls: configs.SMTP_START_TLS,
+  });
 
   const templates = new FileTemplateEngine({
     dir: join(import.meta.dirname, 'templates'),

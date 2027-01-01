@@ -1,0 +1,15 @@
+# Settings and passwords are given to the containers when they start, never built in.
+**/.env
+**/.env.*
+
+**/node_modules
+**/dist
+**/.turbo
+**/.tanstack
+**/coverage
+**/test-results
+
+.git
+.github
+.vscode
+docs
