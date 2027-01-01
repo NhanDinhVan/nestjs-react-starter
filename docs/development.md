@@ -2,22 +2,23 @@
 
 ## Commands
 
-| Command                   | Description                            |
-| ------------------------- | -------------------------------------- |
-| `pnpm dev`                | Start all apps in watch mode           |
-| `pnpm build`              | Build all packages and apps            |
-| `pnpm test`               | Run the API tests                      |
-| `pnpm test:e2e`           | Test the built apps in a browser       |
-| `pnpm typecheck`          | Type-check apps, including tests       |
-| `pnpm lint`               | Run ESLint, and Steiger for the web    |
-| `pnpm format`             | Format the repository with Prettier    |
-| `pnpm format:check`       | Check formatting without writing       |
-| `pnpm infra:up`           | Start PostgreSQL, Redis and Mailpit    |
-| `pnpm infra:down`         | Stop them and keep the data            |
-| `pnpm db:generate <name>` | Create a migration from entity changes |
-| `pnpm db:migrate`         | Apply pending migrations               |
-| `pnpm db:revert`          | Undo the last migration                |
-| `pnpm db:check`           | Fail if a migration is missing         |
+| Command                   | Description                                 |
+| ------------------------- | ------------------------------------------- |
+| `pnpm dev`                | Start all apps in watch mode                |
+| `pnpm build`              | Build all packages and apps                 |
+| `pnpm test`               | Run the API tests                           |
+| `pnpm test:e2e`           | Test the built apps in a browser            |
+| `pnpm typecheck`          | Type-check apps, including tests            |
+| `pnpm lint`               | Run ESLint, and Steiger for the web         |
+| `pnpm knip`               | Find unused files, exports and dependencies |
+| `pnpm format`             | Format the repository with Prettier         |
+| `pnpm format:check`       | Check formatting without writing            |
+| `pnpm infra:up`           | Start PostgreSQL, Redis and Mailpit         |
+| `pnpm infra:down`         | Stop them and keep the data                 |
+| `pnpm db:generate <name>` | Create a migration from entity changes      |
+| `pnpm db:migrate`         | Apply pending migrations                    |
+| `pnpm db:revert`          | Undo the last migration                     |
+| `pnpm db:check`           | Fail if a migration is missing              |
 
 ## Tests
 
@@ -65,6 +66,8 @@ The repository tells coding agents how to work on it:
 - `AGENTS.md` holds the rules that matter most, and is read at the start. `CLAUDE.md` only points to it.
 - `.agents/skills/` holds detailed instructions with examples for the API, the web app and the database. An agent loads one when the work touches that area.
 - `.claude/skills/` links to the same files, because Claude Code looks there.
+
+`.claude/settings.json` adds two things for Claude Code only. After each edit it runs `.claude/hooks/format-file.mjs`, which formats that file with Prettier. It also refuses edits of files that tools write, such as `routeTree.gen.ts`. Claude Code asks whether you trust the folder before it runs a hook.
 
 On Windows, Git needs Developer Mode and `git config --global core.symlinks true` before you clone, or the links arrive as plain text files. Codex, Cursor and GitHub Copilot do not need them.
 

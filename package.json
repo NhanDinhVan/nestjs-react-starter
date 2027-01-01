@@ -15,6 +15,7 @@
     "test:e2e": "turbo run test:e2e",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:check": "pnpm --filter @base/api db:check",
@@ -25,6 +26,7 @@
     "infra:down": "docker compose -f infra/local/docker-compose.yml down"
   },
   "devDependencies": {
+    "knip": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"

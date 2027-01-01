@@ -53,10 +53,13 @@ Run these from the root. The services must be up: `pnpm infra:up`.
 ```bash
 pnpm format
 pnpm lint
+pnpm knip          # unused files, exports and dependencies
 pnpm typecheck
 pnpm test
 pnpm test:e2e      # when the web app or a contract changed
 ```
+
+When `pnpm knip` reports something, delete it, or drop its `export` if only its own file uses it. Change `knip.json` only for a file that a tool loads by its path.
 
 Then reread your whole diff against the checklist at the end of each skill you loaded, and fix what you find. Report what you ran and what failed.
 

@@ -46,6 +46,14 @@ export const Route = createFileRoute('/_authenticated/notes')({
 - `_authenticated/` needs a User, `_guest/` is for visitors who are not logged in, and a file next to them is open to everyone.
 - This only decides what to show. The API decides who gets data.
 - Validate search parameters with `validateSearch` and a Zod schema, and pass them to the page as props.
+- TanStack Router ships instructions that match the installed version. Read the one you need before you use a part of the router this app does not use yet, such as loaders or blocking navigation:
+
+  ```bash
+  find node_modules/.pnpm -path '*/@tanstack/*/skills/*' -name SKILL.md
+  ```
+
+  Where they differ from this file, this file wins: data is loaded with TanStack Query in the page, not in a route loader.
+
 - `routeTree.gen.ts` writes itself when you run `pnpm dev` or `pnpm build`. Commit it, and never edit it. Build before you type-check a new route.
 
 ## Data

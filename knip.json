@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [".claude/hooks/*.mjs"]
+    },
+    "apps/api": {
+      "entry": ["src/database/data-source.ts", "src/database/migrations/*.ts"]
+    }
+  }
+}

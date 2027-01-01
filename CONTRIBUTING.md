@@ -15,6 +15,7 @@ Before you open a pull request, run what CI runs:
 ```bash
 pnpm format:check
 pnpm lint
+pnpm knip
 pnpm typecheck
 pnpm test
 pnpm test:e2e
