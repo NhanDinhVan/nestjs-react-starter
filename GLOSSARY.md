@@ -1,6 +1,6 @@
 # Source Base
 
-The shared starting point for personal projects. This glossary covers how a person gets access to an application built on it.
+A starting point for web applications. This glossary covers how a person gets access to an application built on it.
 
 ## Language
 

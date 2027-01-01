@@ -5,7 +5,7 @@
 
 ## Context
 
-`apps/web` is a React single-page application. Like the API, it is the starting point for future personal projects, so it needs a structure that starts small and stays clear as pages are added.
+`apps/web` is a React single-page application. Like the API, it is the starting point for future projects, so it needs a structure that starts small and stays clear as pages are added.
 
 We looked at how open-source React applications organise their code: Twenty, AFFiNE, Dify, Novu, Infisical, Logto, shadcn-admin and bulletproof-react, and at workout-cool and Liner, which use Feature-Sliced Design.
 

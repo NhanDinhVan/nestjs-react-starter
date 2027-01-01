@@ -1,24 +1,51 @@
-# Source Base Monorepo
+<div align="center">
 
-A monorepo template that serves as the **shared foundation for my personal projects** — every new project starts from this base and inherits the tooling, standards and architecture, instead of being set up from scratch.
+<h1><img src="docs/images/banner.svg" alt="NestJS + React Starter"></h1>
 
-## Status
+<p>
+  <a href="https://github.com/NhanDinhVan/nestjs-react-starter/actions/workflows/ci.yml"><img src="https://github.com/NhanDinhVan/nestjs-react-starter/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&amp;logoColor=white" alt="NestJS">
+  <img src="https://img.shields.io/badge/React-20232A?logo=react" alt="React">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&amp;logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Redis-DC382D?logo=redis&amp;logoColor=white" alt="Redis">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&amp;logoColor=white" alt="Docker">
+</p>
 
-Ready to start a project from. This table shows what is included.
+[Try it](#try-it) · [Make it yours](#make-it-yours) · [How it fits together](#how-it-fits-together) · [Documentation](#documentation)
 
-| Phase | Scope                                    | Status |
-| ----- | ---------------------------------------- | ------ |
-| 0     | Monorepo foundation, tooling, CI         | Done   |
-| 1     | NestJS core, TypeORM, Docker Compose     | Done   |
-| 2     | Auth, emails, Redis, queues, API testing | Done   |
-| 3     | Web app, auth pages, browser testing     | Done   |
-| 4     | Docker images, deployment, backups       | Done   |
+</div>
 
-## Getting started
+A TypeScript monorepo to start a web application from: a NestJS API, a React app, and everything around them that takes days to set up. Each decision behind it is written down, so you can understand it and change it.
 
-Requires Node.js 24+, pnpm 11 and Docker.
+<p align="center">
+  <img src="docs/images/demo.gif" alt="A User registers, opens the email, chooses a password and is logged in" width="760">
+</p>
+
+## What is included
+
+|                        |                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Accounts**           | Registration by email, login, logout and password reset. Sessions are kept in PostgreSQL, and login attempts and emails are limited. |
+| **API**                | NestJS with PostgreSQL, TypeORM and migrations. Emails go through a BullMQ queue and are tried again when the mail service is down.  |
+| **Web app**            | React with Vite, TanStack Router and Query, Tailwind CSS and shadcn/ui, organised with Feature-Sliced Design.                        |
+| **Shared schemas**     | One Zod schema checks the form in the browser and the request in the API, and gives both sides their types.                          |
+| **Tests**              | The API against a real database, and the main flows in a real browser with Playwright.                                               |
+| **Deployment**         | Docker images, HTTPS with Caddy, and scripts to deploy, back up and restore on one server.                                           |
+| **Architecture rules** | Checked by ESLint and Steiger, not only written in a document.                                                                       |
+
+**Not included:** login with Google or others, roles and permissions, server-side rendering, file uploads and translations. Add them when your project needs them.
+
+The deployment has been tested with Docker on a local machine, but not yet on a public server.
+
+## Try it
+
+You need Node.js 24 or later, pnpm 11 and Docker.
 
 ```bash
+git clone https://github.com/NhanDinhVan/nestjs-react-starter.git
+cd nestjs-react-starter
 pnpm install
 cp apps/api/.env.example apps/api/.env
 pnpm infra:up
@@ -26,88 +53,54 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The web app runs at http://localhost:5173 and the API at http://localhost:3000/api/health. Emails sent during development appear at http://localhost:8025.
+Open http://localhost:5173 and create an account. No email leaves your machine: read it at http://localhost:8025.
 
-| Command                   | Description                            |
-| ------------------------- | -------------------------------------- |
-| `pnpm dev`                | Start all apps in watch mode           |
-| `pnpm build`              | Build all packages and apps            |
-| `pnpm test`               | Run the API tests                      |
-| `pnpm test:e2e`           | Test the built apps in a browser       |
-| `pnpm typecheck`          | Type-check apps, including tests       |
-| `pnpm lint`               | Run ESLint, and Steiger for the web    |
-| `pnpm format`             | Format the repository with Prettier    |
-| `pnpm format:check`       | Check formatting without writing       |
-| `pnpm infra:up`           | Start PostgreSQL, Redis and Mailpit    |
-| `pnpm infra:down`         | Stop them and keep the data            |
-| `pnpm db:generate <name>` | Create a migration from entity changes |
-| `pnpm db:migrate`         | Apply pending migrations               |
-| `pnpm db:revert`          | Undo the last migration                |
-| `pnpm db:check`           | Fail if a migration is missing         |
+## Make it yours
 
-`pnpm test` needs PostgreSQL and Redis. On every run it recreates a separate `app_test` database and clears Redis database 1. It never touches development data.
+1. Press **Use this template** on GitHub to get a repository with a clean history, and clone it.
+2. Replace the example name. This needs Perl, which macOS, Linux and Git Bash have:
 
-`pnpm test:e2e` needs PostgreSQL, Redis and Mailpit. It has its own `app_e2e_test` database, Redis database 2 and ports 3900 and 5273, so `pnpm dev` can keep running. Download the browser once before the first run, and again after an update of Playwright:
+   ```bash
+   git grep -lz "Source Base" | xargs -0 perl -pi -e 's/Source Base/My App/g'
+   git grep -lz "source-base" | xargs -0 perl -pi -e 's/source-base/my-app/g'
+   ```
 
-```bash
-pnpm --filter @base/web exec playwright install chromium
-```
+3. Set your own `name` and `description` in `package.json`, and replace this README.
+4. Keep the copyright notice in `LICENSE`, and add your own if you like.
+5. Build your first feature. [Development](docs/development.md#adding-a-feature) lists the steps.
 
-To watch the tests step by step, run `pnpm build`, then `pnpm --filter @base/web test:e2e --ui`.
+## How it fits together
 
-### Changing the database schema
-
-1. Edit an entity in `apps/api/src/database/entities/<module>/`, or add one and export it from the `index.ts` next to it. Add a new `<module>` folder to `database.options.ts` too.
-2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add-user-name`.
-3. Review the generated file in `apps/api/src/database/migrations/` and simplify its SQL where that makes it easier to read. A renamed column can appear as a drop and an add, which loses data.
-4. Run `pnpm db:migrate`, then `pnpm db:check` to confirm that the result matches the entities. CI runs both.
-5. Commit the migration together with the entity. Never edit it after it has run anywhere else; add a new one instead.
-
-## Deployment
-
-`infra/production/` runs the built apps on a server with Docker. [docs/deployment.md](docs/deployment.md) covers the first deployment, updates, backups and how to restore them.
-
-## Architecture
-
-Decisions are recorded in [docs/adr](docs/adr), and the behaviour of larger features in [docs/specs](docs/specs). [GLOSSARY.md](GLOSSARY.md) defines the words used in the code.
-
-Both applications consume the same shared packages; API contracts are defined once in `packages/contracts` and enforced on both sides.
+<img src="docs/images/architecture.svg" alt="The browser uses one address. Vite or Caddy sends / to the React app and /api to the NestJS API. The API uses PostgreSQL for data and sessions, Redis for limits and the email queue, and a mail service. The API and the React app share Zod schemas.">
 
 ```
-apps/web  (React SPA · FSD)
-    │  REST · types validated by packages/contracts
-    ▼
-apps/api  (NestJS · modular)
-    ├── PostgreSQL   (TypeORM)
-    └── Redis        (rate limits · BullMQ queues)
-
-packages/*  — shared libraries & configs used by both apps
-```
-
-### Project layout
-
-```
-source-base-monorepo/
 ├── apps/
-│   ├── api/              # NestJS REST API
-│   └── web/              # React SPA (Feature-Sliced Design)
+│   ├── api/              # NestJS API
+│   └── web/              # React app
 ├── packages/
-│   ├── contracts/        # Zod schemas shared between API & Web
-│   ├── eslint-config/    # Shared ESLint config
-│   └── tsconfig/         # Shared TypeScript configs
+│   ├── contracts/        # Zod schemas shared by the API and the web app
+│   ├── eslint-config/
+│   └── tsconfig/
 ├── infra/
 │   ├── local/            # PostgreSQL, Redis and Mailpit for development
-│   └── production/       # Runs the built apps, with scripts to deploy, back up and restore
-└── docs/                 # Decisions (ADRs), specs and deployment
+│   └── production/       # Runs the built apps on a server
+└── docs/
 ```
 
-## Tech Stack
+## Documentation
 
-| Area         | Technologies                                                              |
-| ------------ | ------------------------------------------------------------------------- |
-| Monorepo     | pnpm workspaces · Turborepo                                               |
-| API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ                            |
-| Web          | React (Vite) · FSD · TanStack Router and Query · Tailwind CSS + shadcn/ui |
-| Shared       | TypeScript · Zod · ESLint + Prettier · Vitest · Playwright                |
-| Deployment   | Docker Compose · Caddy                                                    |
-| Quality & CI | GitHub Actions                                                            |
+| Read this                                      | To learn                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| [Development](docs/development.md)             | Commands, tests, adding a feature and changing the database |
+| [Deployment](docs/deployment.md)               | Setting up a server, updating, backups and recovery         |
+| [Decisions](docs/adr)                          | Why it is built this way, and what was rejected             |
+| [Authentication spec](docs/specs/0001-auth.md) | How accounts behave, including the accepted weaknesses      |
+| [Glossary](GLOSSARY.md)                        | What words such as User and Session mean in the code        |
+
+## Contributing
+
+Bug reports, questions and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security problems [privately](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

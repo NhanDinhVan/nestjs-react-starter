@@ -5,7 +5,7 @@
 
 ## Context
 
-`apps/api` is a NestJS application and the starting point for future personal projects. It needs a structure that is quick to work with for one person or a small team, and that can grow when a specific area becomes complex.
+`apps/api` is a NestJS application and the starting point for future projects. It needs a structure that is quick to work with for one person or a small team, and that can grow when a specific area becomes complex.
 
 We looked at how 11 open-source NestJS projects organise their code: Hoppscotch, Cal.com, ToolJet, Amplication, AFFiNE, Ghostfolio, Teable, Immich, Vendure, Novu and Twenty.
 

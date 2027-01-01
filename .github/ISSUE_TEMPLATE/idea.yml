@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest something to add or change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: Why does almost every project need it?
+      description: This is a starting point, so it stays small.
+    validations:
+      required: true

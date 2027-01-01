@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: Start from a fresh copy of the repository if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: Remove passwords, links from emails and personal data first.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Operating system, Node.js, pnpm, and the commit you are using
