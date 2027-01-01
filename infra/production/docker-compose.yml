@@ -1,6 +1,6 @@
 # Runs the built apps on a server. Every environment uses this file with its own settings;
-# start or update them with infra/deploy.sh.
-name: source-base-deploy
+# start or update it with scripts/deploy.sh.
+name: source-base-production
 
 x-service: &service
   restart: unless-stopped
@@ -11,9 +11,9 @@ x-service: &service
       max-file: '3'
 
 x-api: &api
-  image: source-base-api:${IMAGE_TAG:?}
+  image: source-base-api:${IMAGE_TAG:-latest}
   build:
-    context: ..
+    context: ../..
     target: api
   environment:
     # Caddy is the only proxy in front of the API.
@@ -29,9 +29,9 @@ services:
   # The only service that can be reached from the internet.
   web:
     <<: *service
-    image: source-base-web:${IMAGE_TAG:?}
+    image: source-base-web:${IMAGE_TAG:-latest}
     build:
-      context: ..
+      context: ../..
       target: web
     environment:
       SITE_ADDRESS: ${DOMAIN:?}

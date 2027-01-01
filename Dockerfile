@@ -31,5 +31,5 @@ CMD ["node", "dist/main.js"]
 
 
 FROM caddy:2-alpine AS web
-COPY infra/Caddyfile /etc/caddy/Caddyfile
+COPY infra/production/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/apps/web/dist /srv

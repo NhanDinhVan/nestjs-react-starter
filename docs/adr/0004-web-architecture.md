@@ -46,7 +46,7 @@ Rules:
 7. Data from the API is loaded with TanStack Query through `fetchFromApi`, which checks the answer against a schema from `packages/contracts`. Failed requests throw an `ApiError`; decide what to do from its `code`, not from its message.
 8. UI components come from shadcn/ui and are copied into `shared/ui/`, so they can be changed freely. Add only those in use.
 9. Forms use React Hook Form with the request schema from `packages/contracts`, so the web app and the API check input by the same rules and show the same messages.
-10. The browser reaches the web app and the API under one address. In development, Vite passes `/api` on to the API. Production needs the same arrangement, because the Session cookie belongs to one host.
+10. The browser reaches the web app and the API under one address. In development, Vite passes `/api` on to the API. Caddy does the same on a server ([ADR-0006](0006-deployment.md)), because the Session cookie belongs to one host.
 11. Complete flows are tested in a real browser with Playwright, in `test/e2e/<area>/`. The tests use the built apps, a real database and real emails, and find elements by the text or label a User sees. Cases that need no browser belong in the API tests.
 
 File names are `kebab-case` and components are `PascalCase`. The code style of [ADR-0001](0001-api-architecture.md) applies here too.

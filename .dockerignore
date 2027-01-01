@@ -1,6 +1,7 @@
 # Settings and passwords are given to the containers when they start, never built in.
 **/.env
 **/.env.*
+infra/production/backups
 
 **/node_modules
 **/dist

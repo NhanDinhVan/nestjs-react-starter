@@ -4,15 +4,15 @@ A monorepo template that serves as the **shared foundation for my personal proje
 
 ## Status
 
-Work in progress. Everything described below exists; this table shows what is still to come.
+Ready to start a project from. This table shows what is included.
 
-| Phase | Scope                                    | Status  |
-| ----- | ---------------------------------------- | ------- |
-| 0     | Monorepo foundation, tooling, CI         | Done    |
-| 1     | NestJS core, TypeORM, Docker Compose     | Done    |
-| 2     | Auth, emails, Redis, queues, API testing | Done    |
-| 3     | Web app, auth pages, browser testing     | Done    |
-| 4     | Docker images, deployment, backups       | Planned |
+| Phase | Scope                                    | Status |
+| ----- | ---------------------------------------- | ------ |
+| 0     | Monorepo foundation, tooling, CI         | Done   |
+| 1     | NestJS core, TypeORM, Docker Compose     | Done   |
+| 2     | Auth, emails, Redis, queues, API testing | Done   |
+| 3     | Web app, auth pages, browser testing     | Done   |
+| 4     | Docker images, deployment, backups       | Done   |
 
 ## Getting started
 
@@ -63,9 +63,13 @@ To watch the tests step by step, run `pnpm build`, then `pnpm --filter @base/web
 4. Run `pnpm db:migrate`, then `pnpm db:check` to confirm that the result matches the entities. CI runs both.
 5. Commit the migration together with the entity. Never edit it after it has run anywhere else; add a new one instead.
 
+## Deployment
+
+`infra/production/` runs the built apps on a server with Docker. [docs/deployment.md](docs/deployment.md) covers the first deployment, updates, backups and how to restore them.
+
 ## Architecture
 
-Decisions are recorded in [docs/adr](docs/adr).
+Decisions are recorded in [docs/adr](docs/adr), and the behaviour of larger features in [docs/specs](docs/specs). [GLOSSARY.md](GLOSSARY.md) defines the words used in the code.
 
 Both applications consume the same shared packages; API contracts are defined once in `packages/contracts` and enforced on both sides.
 
@@ -91,8 +95,10 @@ source-base-monorepo/
 │   ├── contracts/        # Zod schemas shared between API & Web
 │   ├── eslint-config/    # Shared ESLint config
 │   └── tsconfig/         # Shared TypeScript configs
-├── infra/                # docker-compose for local services
-└── docs/                 # Decisions (ADRs) and specs
+├── infra/
+│   ├── local/            # PostgreSQL, Redis and Mailpit for development
+│   └── production/       # Runs the built apps, with scripts to deploy, back up and restore
+└── docs/                 # Decisions (ADRs), specs and deployment
 ```
 
 ## Tech Stack
@@ -103,4 +109,5 @@ source-base-monorepo/
 | API          | NestJS · PostgreSQL (TypeORM) · Redis · BullMQ                            |
 | Web          | React (Vite) · FSD · TanStack Router and Query · Tailwind CSS + shadcn/ui |
 | Shared       | TypeScript · Zod · ESLint + Prettier · Vitest · Playwright                |
+| Deployment   | Docker Compose · Caddy                                                    |
 | Quality & CI | GitHub Actions                                                            |
